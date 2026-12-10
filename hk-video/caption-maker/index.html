@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caption video maker</title>
+<meta name="claude:search" content="A caption video generator: upload a font file or a picture of letters that the page scans into a pixel font, type caption lines with start and end times, pick animated pop-up styles and positions, and export the captions as a transparent or green-screen video. Dark game-inventory style editor with a square preview stage and a timeline. Also called a lyric caption maker, subtitle animator or text overlay generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creative tool, quick and playful but exact
+   IDEA a block-game inventory screen: bevelled slots and panels around a stage
+   PICTURE the live caption preview stage (checkerboard = transparent) with its timeline
+   COLOUR night ink ground, slate panels, neon pink accent, cyan support
+   TYPE Pixelify Sans display + Inter text
+   LAYOUT laptop: stage + timeline left, panels right; phone: stage, timeline, then panels */
+:root{color-scheme:dark;--bg:#0f1116;--panel:#1b1f28;--slot:#12151c;--edge:#2c3240;--hi:#3a4152;--ink:#eef0f4;--dim:#a3a9b8;--pink:#ff4f8b;--cyan:#4fe3ff;--ok:#62e39a;--warn:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
+h2{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{padding:22px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.top p{margin:0;color:var(--dim)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:0 max(4vw,16px) 40px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:2px solid var(--edge);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #0b0d12;padding:16px;margin-bottom:16px}
+.stagecol{position:sticky;top:12px}
+@media(max-width:860px){.stagecol{position:static}}
+.stage{position:relative;width:100%;aspect-ratio:1/1;background:conic-gradient(#2a2f3a 25%,#1f232c 0 50%,#2a2f3a 0 75%,#1f232c 0) 0 0/32px 32px;border:2px solid var(--edge);overflow:hidden}
+.stage.tall{aspect-ratio:9/16;max-height:78vh;margin:auto}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage video{object-fit:cover}
+.stage canvas{cursor:crosshair}
+.transport{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.time{font:600 15px/1 Inter;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lane{position:relative;height:46px;background:var(--slot);border:2px solid var(--edge);margin-top:10px;cursor:pointer;touch-action:none}
+.lane .blk{position:absolute;top:6px;bottom:6px;background:color-mix(in srgb,var(--pink) 55%,transparent);border:1px solid var(--pink);font:600 12px/30px Inter;padding:0 4px;overflow:hidden;white-space:nowrap;color:#fff}
+.lane .blk.sel{background:color-mix(in srgb,var(--cyan) 55%,transparent);border-color:var(--cyan)}
+.lane .head{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;pointer-events:none}
+button,.btn{font:600 15px Inter;color:var(--ink);background:var(--hi);border:2px solid #4b5468;box-shadow:inset -2px -2px 0 #262b36;padding:9px 14px;min-height:44px;cursor:pointer}
+button.go{background:var(--pink);border-color:#ff86b0;color:#1a0710;box-shadow:inset -2px -2px 0 #b8325f}
+button:hover{filter:brightness(1.12)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px Inter;color:var(--ink);background:var(--slot);border:2px solid var(--edge);padding:8px 10px;min-height:44px;width:100%}
+input[type=color]{padding:2px;width:54px}input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pink)}
+input[type=range]{accent-color:var(--pink);padding:0;border:0;background:none}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{flex:1}.tabs button.on{background:var(--cyan);color:#06222a;border-color:#9ef0ff}
+.note{font-size:14px;color:var(--dim);margin:6px 0 0}
+.status{font-size:14px;margin-top:8px}.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:10px;max-height:220px;overflow:auto}
+.glyphs div{background:var(--slot);border:2px solid var(--edge);display:grid;place-items:center;padding:4px 2px 2px;font:600 12px Inter;color:var(--dim)}
+.glyphs canvas{image-rendering:pixelated;width:30px;height:30px;object-fit:contain}
+.line{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px;border:2px solid var(--edge);background:var(--slot);margin-bottom:8px}
+.line.sel{border-color:var(--cyan)}
+.line .t{grid-column:1/-1;display:flex;gap:6px}
+.o3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.line .o{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
+.line input[type=number]{padding:8px 6px}
+.x{padding:0;width:44px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin:4px 0}
+.bar{height:10px;background:var(--slot);border:2px solid var(--edge);margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--pink)}
+#outv{width:100%;margin-top:10px;display:none;border:2px solid var(--edge)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Caption video maker</h1><p>Your font, your words, animated and exported as a transparent or green-screen video.</p></div>
+<div class="wrap">
+  <div class="stagecol">
+    <div class="stage" id="stage"><video id="bgv" muted playsinline></video><canvas id="cv" width="1080" height="1080" aria-label="Caption preview"></canvas></div>
+    <div class="transport">
+      <button id="play">▶ Play</button>
+      <span class="time" id="tm">0.00 / 35.00 s</span>
+      <label class="btn" style="margin:0">Preview video…<input id="bgin" type="file" accept="video/*" hidden></label>
+      <span class="note" style="margin:0">Preview only, never exported.</span>
+    </div>
+    <div class="lane" id="lane" title="Click to jump"></div>
+    <p class="note">Click the preview to move the selected line there.</p>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>1 · Font</h2>
+      <div class="tabs"><button id="tb-def" class="on">Built-in pixel</button><button id="tb-file">Font file</button><button id="tb-sheet">Scan letters</button></div>
+      <div id="pf-def"><p class="note" style="margin:0">Uses Pixelify Sans, a free pixel font. Upload yours with the other tabs.</p></div>
+      <div id="pf-file" hidden><label for="fontin">.ttf, .otf, .woff or .woff2</label><input id="fontin" type="file" accept=".ttf,.otf,.woff,.woff2"><div class="status" id="fstat"></div></div>
+      <div id="pf-sheet" hidden>
+        <label for="sheetin">Picture of your letters (PNG or JPG; plain background works best)</label>
+        <input id="sheetin" type="file" accept="image/*">
+        <div class="row" style="margin-top:10px">
+          <div><label for="smode">Layout</label><select id="smode"><option value="auto">Auto-detect letters</option><option value="ascii">16×16 grid in character-code order</option><option value="grid">Grid, my order</option></select></div>
+          <div id="gridbox" hidden><label for="gcols">Columns × rows</label><div style="display:flex;gap:6px"><input id="gcols" type="number" min="1" value="16"><input id="grows" type="number" min="1" value="16"></div></div>
+          <div><label for="thr">Ink sensitivity</label><input id="thr" type="range" min="10" max="200" value="80"></div>
+        </div>
+        <label for="order">Characters in the order they appear (left to right, top to bottom)</label>
+        <textarea id="order" rows="2">ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-</textarea>
+        <label class="chk"><input id="keepc" type="checkbox"> Keep the letters' own colours</label>
+        <div class="status" id="sstat">No picture yet.</div>
+        <div class="glyphs" id="glyphs"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>2 · Lines <span><button id="add">+ Line</button> <button id="reset" title="Load the 10 timings measured from the Hong Kong video">Video timings</button></span></h2>
+      <div id="lines"></div>
+    </section>
+    <section class="panel">
+      <h2>3 · Look</h2>
+      <div class="row">
+        <div><label for="size">Letter size</label><input id="size" type="range" min="24" max="220" value="72"></div>
+        <div><label for="spc">Letter spacing</label><input id="spc" type="range" min="-10" max="40" value="4"></div>
+      </div>
+      <div class="row">
+        <div><label for="col">Text</label><input id="col" type="color" value="#ffffff"></div>
+        <div><label for="ocol">Outline</label><input id="ocol" type="color" value="#111111"></div>
+        <div><label for="ow">Outline width</label><input id="ow" type="range" min="0" max="12" value="4"></div>
+        <div><label for="gcol">Glow</label><input id="gcol" type="color" value="#ff4f8b"></div>
+      </div>
+      <label class="chk"><input id="shadow" type="checkbox" checked> Blocky drop shadow</label>
+      <label class="chk"><input id="glow" type="checkbox"> Glow on every style (neon always glows)</label>
+      <label class="chk"><input id="upper" type="checkbox"> ALL CAPS</label>
+    </section>
+    <section class="panel">
+      <h2>4 · Export</h2>
+      <div class="row">
+        <div><label for="xbg">Background</label><select id="xbg"><option value="alpha">Transparent (WebM)</option><option value="green">Green screen</option><option value="black">Black (use Screen blend)</option></select></div>
+        <div><label for="xscope">What</label><select id="xscope"><option value="all">Whole timeline</option><option value="sel">Selected line only</option></select></div>
+        <div><label for="xsize">Frame</label><select id="xsize"><option value="sq">1080 × 1080</option><option value="tall">1080 × 1920</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="rec">Record video</button><button id="png">Save this frame (PNG)</button></div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="status" id="xstat">Records in real time. Green screen works in any editor: in CapCut use Remove BG → Chroma key.</div>
+      <video id="outv" controls playsinline></video>
+    </section>
+  </div>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), bgv = $('bgv');
+const STYLES = { typewriter: 'Typewriter', pop: 'Pop', neon: 'Neon flicker', vertical: 'Vertical sign', rise: 'Rise + ripple', glitch: 'Glitch', breakup: 'Break into blocks', wave: 'Wave' };
+const POS = { tl: 'Top left', tc: 'Top', tr: 'Top right', ml: 'Left', mc: 'Center', mr: 'Right', bl: 'Bottom left', bc: 'Bottom', br: 'Bottom right', le: 'Left edge', re: 'Right edge', custom: 'Where I clicked' };
+const PXY = { tl: [.07, .1, 'left'], tc: [.5, .1, 'center'], tr: [.93, .1, 'right'], ml: [.07, .5, 'left'], mc: [.5, .5, 'center'], mr: [.93, .5, 'right'], bl: [.07, .86, 'left'], bc: [.5, .86, 'center'], br: [.93, .86, 'right'], le: [.09, .2, 'center'], re: [.91, .2, 'center'] };
+// timings measured from the Hong Kong video's song clip (seconds)
+const VIDEO = [[0.3, 3.8, 'typewriter', 'bl'], [4.1, 5.0, 'pop', 'tr'], [5.0, 7.6, 'vertical', 'le'], [10.9, 13.1, 'neon', 'tl'], [14.0, 16.6, 'rise', 'bc'], [16.6, 20.1, 'vertical', 're'], [20.8, 24.4, 'glitch', 'ml'], [24.5, 27.3, 'pop', 'bc'], [28.0, 30.4, 'breakup', 'tc'], [30.4, 34.4, 'typewriter', 'mr']];
+const fresh = () => VIDEO.map(([s, e, st, p], i) => ({ text: 'Line ' + (i + 1), s, e, st, p, x: .5, y: .5 }));
+let S = { lines: fresh(), look: { size: 72, spc: 4, col: '#ffffff', ocol: '#111111', ow: 4, gcol: '#ff4f8b', shadow: true, glow: false, upper: false } };
+try { const j = JSON.parse(localStorage.getItem('capmaker.v1')); if (j && j.lines) S = j; } catch (e) {}
+const save = () => { try { localStorage.setItem('capmaker.v1', JSON.stringify(S)); } catch (e) {} };
+let sel = 0, T = 0, playing = false, last = 0, recording = null;
+let FONT = { kind: 'css', fam: '"Pixelify Sans"' };
+const DUR = () => Math.max(35, ...S.lines.map((l) => l.e + 0.5));
+const hsh = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const backOut = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+/* ---------- glyph engine (CSS font or scanned bitmap font) ---------- */
+const tintCache = new Map();
+function tinted(g, color) {
+  if (g.keep && color !== '#000000') return g.c;
+  const k = g.id + color; let t = tintCache.get(k); if (t) return t;
+  t = document.createElement('canvas'); t.width = g.c.width; t.height = g.c.height; const x = t.getContext('2d');
+  x.drawImage(g.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, t.width, t.height); tintCache.set(k, t); return t;
+}
+function glyphFor(ch) { if (FONT.kind !== 'bmp') return null; return FONT.map.get(ch) || FONT.map.get(ch.toUpperCase()) || FONT.map.get(ch.toLowerCase()) || null; }
+function adv(ch, size) {
+  const L = S.look; if (ch === ' ') return size * 0.45 + L.spc;
+  const g = glyphFor(ch); if (g) return g.w * (size / FONT.cap) + L.spc + Math.max(1, size / FONT.cap);
+  ctx.font = `${size * 1.3}px ${FONT.fam || '"Pixelify Sans"'}, "Pixelify Sans", sans-serif`; return ctx.measureText(ch).width + L.spc;
+}
+function drawGlyph(ch, x, base, size, color) {
+  const g = glyphFor(ch);
+  if (g) { const s = size / FONT.cap; ctx.imageSmoothingEnabled = false; ctx.drawImage(tinted(g, color), Math.round(x), Math.round(base - g.asc * s), g.w * s, g.h * s); return; }
+  ctx.font = `${size * 1.3}px ${FONT.fam || '"Pixelify Sans"'}, "Pixelify Sans", sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color; ctx.fillText(ch, x, base);
+}
+function drawChar(ch, x, base, size, color, o) {
+  const L = S.look; const ow = L.ow * size / 72;
+  if (o.glow) { ctx.shadowColor = L.gcol; ctx.shadowBlur = size * 0.35; }
+  if (L.shadow) drawGlyph(ch, x + size / 9, base + size / 9, size, 'rgba(0,0,0,0.6)');
+  ctx.shadowBlur = 0;
+  if (ow > 0) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawGlyph(ch, x + dx * ow, base + dy * ow, size, L.ocol);
+  if (o.split) { drawGlyph(ch, x - o.split, base, size, '#ff2a55'); drawGlyph(ch, x + o.split, base, size, '#2affff'); }
+  if (o.glow) { ctx.shadowColor = L.gcol; ctx.shadowBlur = size * 0.5; }
+  drawGlyph(ch, x, base, size, color); ctx.shadowBlur = 0;
+}
+
+/* ---------- layout + animation of one line ---------- */
+function layout(text, size, vertical, maxW) {
+  const chars = [...text]; const lines = [[]]; let w = 0; const out = [];
+  if (vertical) { chars.forEach((c, i) => out.push({ c, x: 0, y: i * size * 1.25, i })); return { items: out, w: size, h: chars.length * size * 1.25 }; }
+  const words = text.split(/(\s+)/); let line = 0, x = 0, i = 0; const widths = [0];
+  for (const wd of words) { const ww = [...wd].reduce((a, c) => a + adv(c, size), 0); if (x + ww > maxW && x > 0 && wd.trim()) { line++; x = 0; widths[line] = 0; if (!wd.trim()) continue; }
+    for (const c of wd) { out.push({ c, x, y: line * size * 1.35, i: i++, line }); x += adv(c, size); } widths[line] = x; }
+  return { items: out, widths, w: Math.max(...widths), h: (line + 1) * size * 1.35 };
+}
+function drawLine(l, t) {
+  const L = S.look, W = cv.width, H = cv.height; const D = l.e - l.s, lt = t - l.s; if (lt < 0 || lt > D) return;
+  let text = L.upper ? l.text.toUpperCase() : l.text; if (!text.trim()) return;
+  const size = L.size * (l.st === 'pop' && l.p === 'bc' ? 1.25 : 1) * W / 1080; const vertical = l.st === 'vertical';
+  const lay = layout(text, size, vertical, W * 0.8); const n = lay.items.length;
+  const [px, py, al] = l.p === 'custom' ? [l.x, l.y, 'center'] : PXY[l.p]; let ax = px * W, ay = py * H;
+  if (!vertical) { ay = cl(ay - (py > .7 ? lay.h : py > .3 ? lay.h / 2 : 0), size, H - lay.h); }
+  const outK = cl((D - lt) / 0.22); let gl = L.glow || l.st === 'neon';
+  for (const it of lay.items) {
+    if (it.c === ' ') continue; const i = it.i; let a = outK, dx = 0, dy = 0, sc = 1, rot = 0, split = 0, col = L.col;
+    const lw = vertical ? 0 : (lay.widths[it.line] || 0); const ox = vertical ? -size / 2 : al === 'left' ? 0 : al === 'right' ? -lw : -lw / 2;
+    if (l.st === 'typewriter' || l.st === 'vertical') { const td = Math.min(D * 0.6, n * 0.055); if (i > (lt / td) * n) continue; }
+    if (l.st === 'pop') { const k = cl((lt - i * 0.025) / 0.28); sc = backOut(k); a *= cl(k * 3); }
+    if (l.st === 'neon') { if (lt < 0.55 && hsh(i, Math.floor(lt * 22)) > lt / 0.55) a *= 0.12; if (hsh(i, Math.floor(t * 9)) > 0.985) a *= 0.4; }
+    if (l.st === 'rise') { const k = cl((lt - i * 0.03) / 0.35); dy = (1 - k) * size * 0.9; a *= k; dx = Math.sin(lt * 5 + i * 0.7) * size * 0.04 * (1 - k * 0.6); }
+    if (l.st === 'wave') { dy = Math.sin(lt * 6 + i * 0.55) * size * 0.1; a *= cl(lt / 0.2); }
+    if (l.st === 'glitch') { const g = Math.max(cl(1 - lt / 0.35), cl(1 - (D - lt) / 0.3)); if (g > 0) { dx = (hsh(i, Math.floor(t * 30)) - .5) * size * 0.6 * g; split = size * 0.08 * g; if (hsh(i + 7, Math.floor(t * 24)) < g * 0.5) continue; } else if (hsh(1, Math.floor(t * 12)) > 0.93) split = size * 0.04; }
+    if (l.st === 'breakup') { a = cl(lt / 0.25); const k = cl((lt - (D - 0.6)) / 0.6); if (k > 0) { const r = hsh(i, 3); dx = (r - .5) * size * 3 * k; dy = k * k * size * 4 - (hsh(i, 5)) * size * k; rot = (r - .5) * 4 * k; a *= 1 - k; sc = 1 - k * 0.4; } }
+    const x = ax + ox + it.x + dx, base = ay + it.y + size + dy;
+    ctx.save(); ctx.globalAlpha = cl(a);
+    if (sc !== 1 || rot) { const cw = adv(it.c, size) / 2; ctx.translate(x + cw, base - size / 2); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-(x + cw), -(base - size / 2)); }
+    drawChar(it.c, x, base, size, col, { glow: gl, split }); ctx.restore();
+    if (l.st === 'breakup' && lt > D - 0.6) { ctx.fillStyle = L.col; ctx.globalAlpha = cl(1 - (lt - (D - 0.6)) / 0.6); for (let q = 0; q < 3; q++) { const s2 = size * 0.12; ctx.fillRect(x + hsh(i, q) * size + dx * 1.4, base - hsh(q, i) * size + dy * 1.3, s2, s2); } ctx.globalAlpha = 1; }
+  }
+  if ((l.st === 'typewriter' || l.st === 'vertical') && Math.floor(lt * 3) % 2 === 0 && lt < Math.min(D * 0.6, n * 0.055) + 0.6) {
+    const td = Math.min(D * 0.6, n * 0.055); const k = Math.min(n - 1, Math.floor((lt / td) * n)); const it = lay.items[Math.max(0, k)];
+    const lw = vertical ? 0 : (lay.widths[it.line] || 0); const ox = vertical ? -size / 2 : al === 'left' ? 0 : al === 'right' ? -lw : -lw / 2;
+    ctx.globalAlpha = outK; ctx.fillStyle = L.col; if (vertical) ctx.fillRect(ax + ox, ay + it.y + size * 1.45, size * 0.7, size * 0.14); else ctx.fillRect(ax + ox + it.x + adv(it.c, size), ay + it.y + size * 0.15, size * 0.16, size * 0.9); ctx.globalAlpha = 1;
+  }
+}
+function render(t, bg) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (bg === 'green') { ctx.fillStyle = '#00ff00'; ctx.fillRect(0, 0, cv.width, cv.height); } else if (bg === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  const only = recording && recording.only; S.lines.forEach((l, i) => { if (only == null || only === i) drawLine(l, t); });
+}
+
+/* ---------- letter-sheet scanner ---------- */
+let sheetImg = null;
+function scan() {
+  if (!sheetImg) return; const W = sheetImg.naturalWidth, H = sheetImg.naturalHeight; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(sheetImg, 0, 0);
+  const d = x.getImageData(0, 0, W, H).data; const thr = +$('thr').value; const keep = $('keepc').checked; const mode = $('smode').value;
+  let hasA = false; for (let i = 3; i < d.length; i += 16) if (d[i] < 250) { hasA = true; break; }
+  const cs = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].map(([a, b]) => (b * W + a) * 4); const bg = [0, 1, 2].map((k) => cs.map((o) => d[o + k]).sort((p, q) => p - q)[1]);
+  const ink = new Uint8Array(W * H); for (let p = 0, o = 0; p < W * H; p++, o += 4) ink[p] = hasA ? d[o + 3] > 128 : (Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2])) > thr;
+  const boxes = []; // {x0,x1,y0,y1,row}
+  const runs = (arr, minGap) => { const r = []; let st = -1, gap = 0; arr.forEach((v, i) => { if (v) { if (st < 0) st = i; gap = 0; } else if (st >= 0 && ++gap > minGap) { r.push([st, i - gap]); st = -1; gap = 0; } }); if (st >= 0) r.push([st, arr.length - 1 - gap]); return r; };
+  if (mode === 'auto') {
+    const rp = new Array(H).fill(0); for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) rp[y] += ink[y * W + xx];
+    const rowsR = runs(rp, Math.max(2, Math.round(H * 0.004)));
+    rowsR.forEach(([y0, y1], ri) => { const cp = new Array(W).fill(0); for (let y = y0; y <= y1; y++) for (let xx = 0; xx < W; xx++) cp[xx] += ink[y * W + xx]; runs(cp, 0).forEach(([x0, x1]) => boxes.push({ x0, x1, y0, y1, row: ri })); });
+  } else {
+    const cols = mode === 'ascii' ? 16 : Math.max(1, +$('gcols').value), rows = mode === 'ascii' ? 16 : Math.max(1, +$('grows').value); const cw = W / cols, ch = H / rows;
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const X0 = Math.round(q * cw), X1 = Math.round((q + 1) * cw) - 1, Y0 = Math.round(r * ch), Y1 = Math.round((r + 1) * ch) - 1; let a = X1, b = X0; for (let y = Y0; y <= Y1; y++) for (let xx = X0; xx <= X1; xx++) if (ink[y * W + xx]) { a = Math.min(a, xx); b = Math.max(b, xx); } boxes.push(b >= a ? { x0: a, x1: b, y0: Y0, y1: Y1, row: r, idx: r * cols + q } : { empty: true, idx: r * cols + q }); }
+  }
+  // tighten vertically, find each row's baseline (most common ink bottom)
+  const full = boxes.filter((b) => !b.empty);
+  full.forEach((b) => { let t = b.y1, u = b.y0; for (let y = b.y0; y <= b.y1; y++) for (let xx = b.x0; xx <= b.x1; xx++) if (ink[y * W + xx]) { t = Math.min(t, y); u = Math.max(u, y); } b.t = t; b.u = u; });
+  const base = {}; full.forEach((b) => { (base[b.row] ||= {}); base[b.row][b.u] = (base[b.row][b.u] || 0) + 1; });
+  const baseOf = (r) => +Object.entries(base[r]).sort((p, q) => q[1] - p[1])[0][0];
+  const order = [...$('order').value.replace(/\s+/g, '')]; const map = new Map(); const list = []; let k = 0, cap = 1;
+  for (const b of boxes) {
+    let chr; if (mode === 'ascii') chr = String.fromCharCode(b.idx); else if (mode === 'grid') chr = order[b.idx]; else chr = order[k++];
+    if (b.empty || chr == null) continue; const bl = baseOf(b.row);
+    const gw = b.x1 - b.x0 + 1, gh = b.u - b.t + 1; const g = document.createElement('canvas'); g.width = gw; g.height = gh; const gx = g.getContext('2d'); const id = gx.createImageData(gw, gh);
+    for (let y = 0; y < gh; y++) for (let xx = 0; xx < gw; xx++) { const p = (b.t + y) * W + b.x0 + xx, o = (y * gw + xx) * 4; if (!ink[p]) continue; if (keep) { id.data[o] = d[p * 4]; id.data[o + 1] = d[p * 4 + 1]; id.data[o + 2] = d[p * 4 + 2]; } else { id.data[o] = id.data[o + 1] = id.data[o + 2] = 255; } id.data[o + 3] = 255; }
+    gx.putImageData(id, 0, 0); const gl = { id: 'g' + list.length + ':' + Math.random(), c: g, w: gw, h: gh, asc: bl - b.t + 1, keep, ch: chr };
+    if (/[A-Z0-9]/.test(chr)) cap = Math.max(cap, gl.asc); map.set(chr, gl); list.push(gl);
+  }
+  if (cap <= 1) cap = Math.max(1, ...list.map((g) => g.asc));
+  tintCache.clear(); FONT = { kind: 'bmp', map, cap, fam: FONT.fam && FONT.kind !== 'bmp' ? FONT.fam : '"Pixelify Sans"' };
+  const found = mode === 'auto' ? full.length : list.length, want = mode === 'auto' ? order.length : found;
+  const st = $('sstat'); st.className = 'status ' + (found === want ? 'ok' : 'warn');
+  st.textContent = mode === 'auto' ? (found === want ? `Found ${found} letters, matching your ${want} characters.` : `Found ${found} letter shapes but you listed ${want} characters. Edit the list or the sensitivity until they match.`) : `Read ${found} letters from the grid.`;
+  $('glyphs').innerHTML = ''; list.slice(0, 200).forEach((g) => { const cell = document.createElement('div'); const cc = document.createElement('canvas'); cc.width = g.w; cc.height = g.h; cc.getContext('2d').drawImage(g.c, 0, 0); cell.append(cc, document.createTextNode(g.ch)); $('glyphs').append(cell); });
+  draw();
+}
+
+/* ---------- UI ---------- */
+function linesUI() {
+  const box = $('lines'); box.innerHTML = '';
+  S.lines.forEach((l, i) => {
+    const el = document.createElement('div'); el.className = 'line' + (i === sel ? ' sel' : '');
+    el.innerHTML = `<div class="t"><input aria-label="Line ${i + 1} text" placeholder="Type line ${i + 1}" id="lt${i}"></div>
+      <div class="o3"><div><label for="ls${i}">Start s</label><input id="ls${i}" type="number" step="0.05" min="0"></div><div><label for="le${i}">End s</label><input id="le${i}" type="number" step="0.05" min="0"></div><div><label>&nbsp;</label><button id="lp${i}" style="width:100%;padding:8px 4px">Preview</button></div></div>
+      <div class="o"><select id="lst${i}" aria-label="Style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><select id="lpos${i}" aria-label="Position">${Object.entries(POS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="x" id="ld${i}" aria-label="Delete line ${i + 1}">✕</button></div>`;
+    box.append(el);
+    $('lt' + i).value = l.text; $('ls' + i).value = l.s; $('le' + i).value = l.e; $('lst' + i).value = l.st; $('lpos' + i).value = l.p;
+    const pick = () => { if (sel !== i) { sel = i; document.querySelectorAll('.line').forEach((e, j) => e.classList.toggle('sel', j === i)); laneUI(); } };
+    el.addEventListener('focusin', pick); el.addEventListener('click', pick);
+    $('lt' + i).addEventListener('input', (e) => { l.text = e.target.value; save(); laneUI(); draw(); });
+    $('ls' + i).addEventListener('change', (e) => { l.s = Math.max(0, +e.target.value); if (l.e <= l.s) l.e = l.s + 1; save(); linesUI(); laneUI(); draw(); });
+    $('le' + i).addEventListener('change', (e) => { l.e = Math.max(l.s + 0.1, +e.target.value); save(); laneUI(); draw(); });
+    $('lst' + i).addEventListener('change', (e) => { l.st = e.target.value; if (l.st === 'vertical' && !['le', 're', 'custom'].includes(l.p)) { l.p = 'le'; $('lpos' + i).value = 'le'; } save(); seek(l.s + 0.05); });
+    $('lpos' + i).addEventListener('change', (e) => { l.p = e.target.value; save(); seek(Math.max(T, l.s + 0.6)); });
+    $('lp' + i).addEventListener('click', () => { sel = i; seek(l.s); if (!playing) toggle(); });
+    $('ld' + i).addEventListener('click', (e) => { e.stopPropagation(); S.lines.splice(i, 1); sel = Math.min(sel, S.lines.length - 1); save(); linesUI(); laneUI(); draw(); });
+  });
+  if (!S.lines.length) box.innerHTML = '<p class="note">No lines yet. Add one, or load the video timings.</p>';
+}
+function laneUI() {
+  const lane = $('lane'); const D = DUR(); lane.innerHTML = S.lines.map((l, i) => `<div class="blk${i === sel ? ' sel' : ''}" style="left:${(l.s / D) * 100}%;width:${((l.e - l.s) / D) * 100}%"></div>`).join('') + '<div class="head" id="head"></div>';
+  [...lane.querySelectorAll('.blk')].forEach((b, i) => (b.textContent = S.lines[i].text || i + 1)); head();
+}
+const head = () => { const h = $('head'); if (h) h.style.left = (T / DUR()) * 100 + '%'; $('tm').textContent = `${T.toFixed(2)} / ${DUR().toFixed(2)} s`; };
+const draw = () => { render(T, null); head(); };
+function seek(t) { T = cl(t, 0, DUR()); if (bgv.src) try { bgv.currentTime = T; } catch (e) {} draw(); }
+function toggle() { playing = !playing; $('play').textContent = playing ? '❚❚ Pause' : '▶ Play'; last = performance.now(); if (bgv.src) { if (playing) { bgv.currentTime = T; bgv.play().catch(() => {}); } else bgv.pause(); } if (playing) requestAnimationFrame(tick); }
+function tick(now) { if (!playing || recording) return; T += (now - last) / 1000; last = now; if (T >= DUR()) { T = 0; if (bgv.src) bgv.currentTime = 0; } draw(); requestAnimationFrame(tick); }
+$('play').addEventListener('click', toggle);
+const laneSeek = (e) => { const r = $('lane').getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * DUR()); };
+$('lane').addEventListener('pointerdown', (e) => { laneSeek(e); try { $('lane').setPointerCapture(e.pointerId); } catch (err) {} });
+$('lane').addEventListener('pointermove', (e) => { if (e.buttons) laneSeek(e); });
+cv.addEventListener('click', (e) => { const l = S.lines[sel]; if (!l) return; const r = cv.getBoundingClientRect(); l.p = 'custom'; l.x = (e.clientX - r.left) / r.width; l.y = (e.clientY - r.top) / r.height; save(); linesUI(); if (T < l.s || T > l.e) seek(l.s + Math.min(1, (l.e - l.s) * 0.6)); else draw(); });
+$('add').addEventListener('click', () => { const s = S.lines.length ? S.lines[S.lines.length - 1].e + 0.2 : 0; S.lines.push({ text: '', s, e: s + 2.5, st: 'pop', p: 'bc', x: .5, y: .5 }); sel = S.lines.length - 1; save(); linesUI(); laneUI(); seek(s + 0.5); $('lt' + sel).focus(); });
+$('reset').addEventListener('click', () => { const old = S.lines; S.lines = fresh(); S.lines.forEach((l, i) => { if (old[i] && old[i].text && !/^Line \d+$/.test(old[i].text)) l.text = old[i].text; }); save(); linesUI(); laneUI(); draw(); });
+const L = S.look;
+for (const k of ['size', 'spc', 'col', 'ocol', 'ow', 'gcol']) { $(k).value = L[k]; $(k).addEventListener('input', (e) => { L[k] = e.target.type === 'range' ? +e.target.value : e.target.value; tintCache.clear(); save(); draw(); }); }
+for (const k of ['shadow', 'glow', 'upper']) { $(k).checked = L[k]; $(k).addEventListener('change', (e) => { L[k] = e.target.checked; save(); draw(); }); }
+// font tabs
+const tab = (n) => { for (const t of ['def', 'file', 'sheet']) { $('tb-' + t).classList.toggle('on', t === n); $('pf-' + t).hidden = t !== n; } if (n === 'def') { FONT = { kind: 'css', fam: '"Pixelify Sans"' }; draw(); } };
+['def', 'file', 'sheet'].forEach((t) => $('tb-' + t).addEventListener('click', () => tab(t)));
+$('fontin').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const st = $('fstat');
+  try { const ff = new FontFace('UserFont', await f.arrayBuffer()); await ff.load(); document.fonts.add(ff); FONT = { kind: 'css', fam: '"UserFont"' }; st.className = 'status ok'; st.textContent = `Loaded ${f.name}.`; draw(); }
+  catch (err) { st.className = 'status warn'; st.textContent = 'That file could not be read as a font. Try a .ttf or .otf.'; } });
+$('sheetin').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { sheetImg = img; scan(); }; img.onerror = () => { $('sstat').className = 'status warn'; $('sstat').textContent = 'That picture could not be opened.'; }; img.src = URL.createObjectURL(f); });
+for (const k of ['thr', 'order', 'keepc', 'gcols', 'grows']) $(k).addEventListener('input', () => scan());
+$('smode').addEventListener('change', () => { $('gridbox').hidden = $('smode').value !== 'grid'; scan(); });
+$('bgin').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; bgv.src = URL.createObjectURL(f); bgv.currentTime = T; });
+$('xsize').addEventListener('change', () => { const tall = $('xsize').value === 'tall'; cv.height = tall ? 1920 : 1080; $('stage').classList.toggle('tall', tall); draw(); });
+
+/* ---------- export ---------- */
+let DL = null; try { window.claude?.use?.('downloads').then((d) => (DL = d)).catch(() => {}); } catch (e) {}
+async function deliver(blob, name) {
+  const st = $('xstat');
+  if (DL) { try { await DL.save({ filename: name, data: blob }); st.className = 'status ok'; st.textContent = `Saved ${name}.`; return; } catch (err) { if (err && err.code === 'declined') { st.className = 'status warn'; st.textContent = 'Save cancelled. Press the button again to retry.'; return; } } }
+  const v = $('outv'); v.src = URL.createObjectURL(blob); v.style.display = blob.type.startsWith('video') ? 'block' : 'none'; st.className = 'status warn'; st.textContent = 'Saving is not available here: open this page in a browser on a computer to download, or long-press the video below to save it.';
+}
+$('png').addEventListener('click', () => { const bg = $('xbg').value; render(T, bg === 'alpha' ? null : bg); cv.toBlob((b) => { draw(); deliver(b, `caption-${T.toFixed(2)}s.png`); }, 'image/png'); });
+$('rec').addEventListener('click', async () => {
+  if (recording) return; const bg = $('xbg').value; const scope = $('xscope').value; const st = $('xstat');
+  if (!window.MediaRecorder || !cv.captureStream) { st.className = 'status warn'; st.textContent = 'This browser cannot record video. Try Chrome or Edge on a computer.'; return; }
+  const only = scope === 'sel' ? sel : null; const l = S.lines[sel]; const t0 = only != null ? l.s : 0, t1 = only != null ? l.e : DUR();
+  const cands = bg === 'alpha' ? ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'] : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const mime = cands.find((m) => MediaRecorder.isTypeSupported(m)); if (!mime) { st.className = 'status warn'; st.textContent = 'No supported video format in this browser.'; return; }
+  if (playing) toggle(); recording = { only }; $('rec').disabled = true; st.className = 'status'; st.textContent = `Recording ${(t1 - t0).toFixed(1)} s…`;
+  const stream = cv.captureStream(30); const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 }); const chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise((r) => (rec.onstop = r)); render(t0, bg === 'alpha' ? null : bg); rec.start(250);
+  const start = performance.now();
+  await new Promise((res) => { const step = (now) => { const t = t0 + (now - start) / 1000; render(Math.min(t, t1), bg === 'alpha' ? null : bg); $('prog').style.width = cl((t - t0) / (t1 - t0)) * 100 + '%'; if (t < t1 + 0.1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+  rec.stop(); await done; stream.getTracks().forEach((k) => k.stop()); recording = null; $('rec').disabled = false; $('prog').style.width = '0';
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm'; const blob = new Blob(chunks, { type: mime.split(';')[0] });
+  const name = `captions-${only != null ? 'line' + (only + 1) : 'all'}-${bg}.${ext}`; draw(); deliver(blob, name);
+});
+linesUI(); laneUI(); document.fonts.load('72px "Pixelify Sans"').then(draw, draw); draw();
+}
+</script>
+</body>
+</html>
