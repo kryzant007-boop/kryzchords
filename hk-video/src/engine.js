@@ -58,7 +58,35 @@ export class Engine {
         c=mix(c,fadeCol,fade);
         gl_FragColor=vec4(clamp(c,0.,1.),1.);
       }`, { tCol: { value: null }, exposure: { value: 1 }, time: { value: 0 }, grain: { value: 0.045 }, vig: { value: 0.45 }, lift: { value: new THREE.Vector3(-0.02, 0.025, 0.04) }, gain: { value: new THREE.Vector3(1.04, 1.0, 0.95) }, sat: { value: 1.05 }, zoomBlur: { value: 0 }, ca: { value: 0.004 }, fadeCol: { value: new THREE.Vector3() }, fade: { value: 0 }, contrast: { value: 1.06 } });
-    this.blend = fsPass(`uniform sampler2D a; uniform sampler2D b; uniform float k; uniform float w; varying vec2 vUv; void main(){ gl_FragColor=vec4(mix(texture2D(a,vUv).rgb,texture2D(b,vUv).rgb,k)*w,1.); }`, { a: { value: null }, b: { value: null }, k: { value: 0 }, w: { value: 1 } });
+    this.blend = fsPass(`uniform sampler2D a; uniform sampler2D b; uniform float k; uniform float w; uniform float mode; uniform float t; uniform float punch; varying vec2 vUv;
+      #define PI 3.14159265
+      float hsh(float n){ return fract(sin(n*127.1)*43758.5453); }
+      float hsh2(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
+      vec3 A(vec2 u){ return texture2D(a,clamp(u,0.,1.)).rgb; } vec3 Bt(vec2 u){ return texture2D(b,clamp(u,0.,1.)).rgb; }
+      void main(){
+        vec2 uv=(vUv-.5)*(1.-punch)+.5; vec3 c; float s=sin(k*PI);
+        if(mode<0.5){ c=mix(A(uv),Bt(uv),k); }
+        else if(mode<1.5){ // pixel mosaic
+          float cells=mix(720.,14.,pow(s,0.6)); vec2 q=(floor(uv*cells)+.5)/cells; c = k<.5? A(q):Bt(q); }
+        else if(mode<2.5){ // whip pan with horizontal smear
+          float e=smoothstep(0.,1.,k); vec2 oa=vec2(e*1.2,0.), ob=vec2((e-1.)*1.2,0.); vec3 ca=vec3(0.), cb=vec3(0.);
+          for(int i=0;i<14;i++){ float f=(float(i)/13.-.5)*0.22*s; ca+=A(uv+oa+vec2(f,0.)); cb+=Bt(uv+ob+vec2(f,0.)); }
+          c=mix(ca/14.,cb/14.,smoothstep(.35,.65,k)); }
+        else if(mode<3.5){ // flash punch
+          vec2 ua=(uv-.5)*(1.-k*0.45)+.5; vec2 ub=(uv-.5)*(1.+ (1.-k)*0.35)+.5;
+          c = k<.5? A(ua):Bt(ub); c+=vec3(1.,.97,.92)*exp(-abs(k-.5)*14.)*1.4; }
+        else if(mode<4.5){ // glitch slices + rgb split
+          float sl=floor(uv.y*26.); float n=hsh(sl+floor(t*24.)*7.); float off=(n-.5)*0.18*s; vec2 u2=uv+vec2(off,0.);
+          bool useB = n < k*1.5-0.25; float sp=0.018*s;
+          if(useB) c=vec3(Bt(u2+vec2(sp,0.)).r,Bt(u2).g,Bt(u2-vec2(sp,0.)).b); else c=vec3(A(u2+vec2(sp,0.)).r,A(u2).g,A(u2-vec2(sp,0.)).b);
+          c+= vec3(0.15,0.0,0.2)*step(0.93,hsh(sl*3.1+floor(t*30.)))*s; }
+        else if(mode<5.5){ // block wipe: squares shrink away revealing the next scene
+          vec2 g=uv*11.; vec2 id=floor(g); vec2 f=fract(g); float thr=(id.x+ (10.-id.y))/20.*0.7 + hsh2(id)*0.3; float l=clamp((k-thr*0.9)*5.,0.,1.);
+          float m=max(abs(f.x-.5),abs(f.y-.5))*2.; c = m < 1.-l ? A(uv): Bt(uv); }
+        else { // warm light leak
+          c=mix(A(uv),Bt(uv),smoothstep(.2,.8,k)); float g=smoothstep(0.,1.,uv.x*0.7+uv.y*0.5); c+=vec3(1.,.78,.55)*s*0.45*g; }
+        gl_FragColor=vec4(c*w,1.);
+      }`, { a: { value: null }, b: { value: null }, k: { value: 0 }, w: { value: 1 }, mode: { value: 0 }, t: { value: 0 }, punch: { value: 0 } });
     this.blend.m.blending = THREE.AdditiveBlending; this.blend.m.transparent = true;
     this.copy = fsPass(`uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor=vec4(texture2D(t,vUv).rgb,1.); }`, { t: { value: null } });
   }
@@ -74,7 +102,7 @@ export class Engine {
     this.bloom.strength = post.bloom ?? 0.6; this.bloom.radius = post.bloomRadius ?? 0.55; this.bloom.threshold = post.bloomThreshold ?? 0.82;
     this.bloom.render(r, null, this.rtA, 0, false);
     const G = this.grade.u; G.tCol.value = this.rtA.texture;
-    G.exposure.value = post.exposure ?? 1; G.time.value = shot.t || 0; G.zoomBlur.value = post.zoomBlur ?? 0; G.vig.value = post.vig ?? 0.45;
+    G.exposure.value = post.exposure ?? 1; G.time.value = shot.t || 0; G.zoomBlur.value = (post.zoomBlur ?? 0) * 0.35; G.vig.value = post.vig ?? 0.45;
     G.sat.value = post.sat ?? 1.05; G.contrast.value = post.contrast ?? 1.06; G.grain.value = post.grain ?? 0.045; G.ca.value = post.ca ?? 0.0035;
     G.lift.value.set(...(post.lift || [-0.02, 0.025, 0.04])); G.gain.value.set(...(post.gain || [1.04, 1.0, 0.95]));
     G.fade.value = post.fade ?? 0; G.fadeCol.value.set(...(post.fadeCol || [0, 0, 0]));
@@ -86,7 +114,7 @@ export class Engine {
     for (const s of subs) {
       this.renderShot(s.a, this.ldr[0]);
       if (s.b) this.renderShot(s.b, this.ldr[1]);
-      const B = this.blend.u; B.a.value = this.ldr[0].texture; B.b.value = s.b ? this.ldr[1].texture : this.ldr[0].texture; B.k.value = s.b ? s.k : 0; B.w.value = 1 / subs.length;
+      const B = this.blend.u; B.a.value = this.ldr[0].texture; B.b.value = s.b ? this.ldr[1].texture : this.ldr[0].texture; B.k.value = s.b ? s.k : 0; B.w.value = 1 / subs.length; B.mode.value = s.b ? (s.mode || 0) : 0; B.t.value = s.a.t || 0; B.punch.value = s.punch || 0;
       r.setRenderTarget(this.accum); r.autoClear = false; r.render(this.blend.s, qcam); r.autoClear = true;
     }
     this.copy.u.t.value = this.accum.texture; r.setRenderTarget(null); r.render(this.copy.s, qcam);

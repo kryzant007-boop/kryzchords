@@ -15,7 +15,12 @@ export const TIMELINE = [
   { id: 'shatter', t0: 27.0, t1: 30.5, make: (c) => sceneShatter(c) },
   { id: 'void', t0: 30.5, t1: 35.0, make: (c) => sceneVoid(c) },
 ];
-const TW = 0.2; // half-width of the fly-through crossfade
+// transition at the start of each scene: [mode, half-width]  1 pixel-mosaic, 2 whip-pan, 3 flash-punch, 4 glitch, 5 block-wipe, 6 light-leak
+const TRANS = { harborDusk: [1, 0.22], neon: [2, 0.18], harborNight: [3, 0.2], rain: [4, 0.2], shatter: [5, 0.32], void: [6, 0.3] };
+const TW = 0.33;
+// lyric line start times (seconds) detected from the song clip; used for small camera punches
+export const LINES = [[0.3, 3.8], [4.1, 5.0], [5.0, 7.6], [10.9, 13.1], [14.0, 16.6], [16.6, 20.1], [20.8, 24.4], [24.5, 27.3], [28.0, 30.4], [30.4, 34.4]];
+function punchAt(t) { let p = 0; for (const [s] of LINES) { const d = t - s; if (d >= 0 && d < 0.8) p = Math.max(p, 0.035 * Math.exp(-d * 7)); } return p; }
 
 const canvas = document.getElementById('c');
 await document.fonts.load('16px "Unifont-JP"');
@@ -30,16 +35,17 @@ function shotAt(i, t) { const e = TIMELINE[i]; const sc = get(i); const post = s
 
 function subframe(t) {
   let i = TIMELINE.findIndex((e) => t >= e.t0 && t < e.t1); if (i < 0) i = TIMELINE.length - 1;
-  const e = TIMELINE[i];
-  if (i > 0 && t < e.t0 + TW) { const k = (t - (e.t0 - TW)) / (2 * TW); return { a: shotAt(i - 1, t), b: shotAt(i, t), k: k * k * (3 - 2 * k) }; }
-  if (i < TIMELINE.length - 1 && t > e.t1 - TW) { const k = (t - (e.t1 - TW)) / (2 * TW); return { a: shotAt(i, t), b: shotAt(i + 1, t), k: k * k * (3 - 2 * k) }; }
-  return { a: shotAt(i, t) };
+  const e = TIMELINE[i]; const punch = punchAt(t);
+  const tr = (j) => TRANS[TIMELINE[j].id] || [0, 0.2];
+  if (i > 0) { const [mode, hw] = tr(i); if (t < e.t0 + hw) { const k = (t - (e.t0 - hw)) / (2 * hw); return { a: shotAt(i - 1, t), b: shotAt(i, t), k, mode, punch }; } }
+  if (i < TIMELINE.length - 1) { const [mode, hw] = tr(i + 1); if (t > e.t1 - hw) { const k = (t - (e.t1 - hw)) / (2 * hw); return { a: shotAt(i, t), b: shotAt(i + 1, t), k, mode, punch }; } }
+  return { a: shotAt(i, t), punch };
 }
 function needed(t) { return TIMELINE.filter((e) => t > e.t0 - TW - 0.1 && t < e.t1 + TW + 0.1).map((e) => e.id); }
 
 window.renderAt = (frame, nSub = 2) => {
   const t = frame / FPS; drop(needed(t));
-  const near = TIMELINE.some((e) => Math.abs(t - e.t0) < TW + 0.05 && e.t0 > 0);
+  const near = TIMELINE.some((e) => Math.abs(t - e.t0) < 0.12 && e.t0 > 0);
   const n = near ? Math.max(nSub, 4) : nSub; const shutter = 0.5 / FPS; const subs = [];
   for (let s = 0; s < n; s++) subs.push(subframe(t + (n > 1 ? (s / (n - 1) - 0.5) * shutter : 0)));
   eng.renderFrame(subs); return true;
