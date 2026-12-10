@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { World, B, buildWorld } from './world.js';
 import { makeCharacter, pose, paintGirl, paintBoy, paintExtra } from './character.js';
 import { makeSky, makeClouds, makeWater, makeRain, makeFlutter, clamp, smooth, lerp, ease, camPath, v3 } from './engine.js';
+import { makeHKIsland, makeStarFerry } from './hk.js';
+import { makeMinibus } from './props.js';
 import { tbox, cbox, makeTaxi, makeBus, makeJunk, makeUmbrella, neonSign, wallSign, signPost, makeTower, tileTex } from './props.js';
 import { rng } from './tex.js';
 
@@ -78,29 +80,11 @@ export function sceneHarbor(ctx, mode) {
   const rail = cbox(80, 0.1, 0.12, '#3a3d42', { metal: 0.6, rough: 0.4 }); rail.position.set(0, 2.0, 0.5); S.add(rail);
   // water
   const water = makeWater(1600, { color: night ? '#050a12' : '#3a2a26', y: -1.4, tint: night ? 0.35 : 0.42, strength: 0.03, res: 640 }); S.add(water);
-  // skyline
-  const towers = [];
-  const facades = ['#3a3f48', '#4a4f58', '#2f3440', '#55575c', '#3d4a55', '#606670'];
-  for (let i = 0; i < 95; i++) {
-    const x = -520 + i * 11 + r() * 6; const center = Math.exp(-(((x - 20) / 140) ** 2));
-    const h = 14 + r() * 26 + center * (25 + r() * 70); const wd = 9 + r() * 12; const z = -420 - r() * 90;
-    const t = makeTower(i * 13 + 5, wd, h, { litFrac: night ? 0.55 + r() * 0.3 : 0.25, facade: facades[(r() * facades.length) | 0], mode });
-    t.position.x = x; t.position.z = z; t.position.y += -1.4; S.add(t); towers.push(t);
-    t.userData.off = 15.2 + Math.abs(x - 10) / 330 * 3.0 * -1 + 3.4 + r() * 0.35; // outside-in? (computed below)
-  }
-  // landmark spire
-  const lm = makeTower(999, 22, 160, { litFrac: night ? 0.7 : 0.3, facade: '#4b5563', warm: 0.3, mode }); lm.position.set(-60, -1.4 + 80, -450); S.add(lm); towers.push(lm);
-  const spire = cbox(3, 40, 3, night ? '#bfe0ff' : '#8a9099', night ? { emissive: 2 } : {}); spire.position.set(-60, 160 + 20 - 1.4, -450); S.add(spire);
-  // rooftop neon words (place names)
-  const roofSigns = [];
-  for (const [txt, col, x, tx] of [['香港', '#ff3030', 30, 2], ['九龍', '#ff4fa8', -120, 1], ['維港', '#3ff0ff', 140, 1]]) {
-    const s = wallSign(txt, col, { px: 16, scale: 1.2, bg: null, glow: night ? 3.5 : 1.6 }); const tw = towers.reduce((a, b) => Math.abs(b.position.x - x) < Math.abs(a.position.x - x) ? b : a);
-    s.position.set(tw.position.x, tw.position.y * 2 + 1.4 + 6, tw.position.z + tw.geometry.parameters.depth / 2 + 1); S.add(s); roofSigns.push([s, tw]);
-  }
-  // hills behind
-  for (let i = 0; i < 26; i++) { const hh = 50 + r() * 120 * (1 - Math.abs(i - 13) / 18); const hb = cbox(80, hh, 40, night ? '#070b12' : '#5a5560', { rough: 1 }); hb.position.set(-650 + i * 50, hh / 2 - 2, -620 - r() * 60); S.add(hb); }
-  // order lights-out: from the edges toward the center, building by building
-  if (night) { const sorted = [...towers].sort((a, b) => Math.abs(b.position.x - 10) - Math.abs(a.position.x - 10)); sorted.forEach((t, i) => (t.userData.off = 15.0 + (i / sorted.length) * 4.2 + r() * 0.15)); lm.userData.off = 18.9; }
+  // Hong Kong Island skyline across Victoria Harbour
+  const isl = makeHKIsland(mode); isl.position.set(-22, -1.4, 0); S.add(isl);
+  const hkL = isl.userData.lights; const order = [...hkL].sort((a, b) => Math.abs(b.x - 10) - Math.abs(a.x - 10));
+  order.forEach((l, i) => (l.off = 15.0 + (i / order.length) * 4.1 + r() * 0.12));
+  const ferry = makeStarFerry(night); ferry.position.set(-60, -1.6, -130); S.add(ferry);
   // junk boats
   const junks = []; for (const [x, z, ry] of [[-26, -60, 0.6], [22, -62, -0.9], [-48, -90, 1.2], [60, -110, 0.3]]) { const j = makeJunk(x | 0); j.position.set(x, -1.6, z); j.rotation.y = ry; S.add(j); junks.push(j); }
   // sky
@@ -116,6 +100,7 @@ export function sceneHarbor(ctx, mode) {
   const C = cam(night ? 40 : 38);
   return { scene: S, camera: C, water, update(lt) {
     const T = lt + (night ? 13 : 4); water.material.uniforms.time.value = T; ctx.u.uTime.value = T; ctx.u.uWind.value = 0.3;
+    isl.userData.update(T); ferry.position.x = -60 + T * 2.2; ferry.position.y = -1.6 + Math.sin(T) * 0.05;
     junks.forEach((j, i) => { j.position.y = -1.6 + Math.sin(T * 1.2 + i) * 0.08; j.rotation.z = Math.sin(T * 0.9 + i) * 0.03; j.position.x += 0; });
     let post;
     if (!night) {
@@ -124,12 +109,10 @@ export function sceneHarbor(ctx, mode) {
       const p = camPath([[2.7, 3.0, 7.6], [1.9, 3.1, 6.7], [1.3, 3.2, 5.9]], ease(k)); p.z -= push * 30; p.y += push * 3;
       look(C, p, v3(-0.2 - push * 1, 2.3 + push * 3, -8 - push * 60));
       L.userData.follow(v3(0, 1, 0));
-      post = { focus: push > 0.05 ? 80 : p.distanceTo(G.position) + 0.3, aperture: 0.012, maxBlur: 0.008, bloom: 0.55, bloomThreshold: 0.85, exposure: 1.0, gain: [1.08, 0.99, 0.88], lift: [0.0, 0.02, 0.04], zoomBlur: push * 0.25 };
+      post = { focus: push > 0.05 ? 80 : p.distanceTo(G.position) + 0.3, aperture: 0.006, maxBlur: 0.006, bloom: 0.55, bloomThreshold: 0.85, exposure: 1.0, gain: [1.08, 0.99, 0.88], lift: [0.0, 0.02, 0.04], zoomBlur: push * 0.25 };
     } else {
       const lightsOff = (t) => smooth(t, t + 0.18, T);
-      towers.forEach((t) => (t.userData.mat.emissiveIntensity = 2.4 * (1 - lightsOff(t.userData.off))));
-      roofSigns.forEach(([s, tw]) => (s.visible = lightsOff(tw.userData.off) < 0.5));
-      spire.visible = lightsOff(18.9) < 0.5;
+      hkL.forEach((l) => l.set(1 - lightsOff(l.off)));
       lampLights.forEach((p, i) => (p.intensity = i === 1 ? 6 : 6 * (1 - lightsOff(17.5 + i * 0.4))));
       pose(G, { handOnRail: lt < 3.5, armsDown: lt >= 3.5, headDown: 0.35 + smooth(3, 6, lt) * 0.5, slump: 0.6 + smooth(3, 6, lt) * 0.4 });
       const k = ease(clamp(lt / 7)); const dive = smooth(6.55, 7.25, lt);
@@ -137,7 +120,7 @@ export function sceneHarbor(ctx, mode) {
       const tgt = v3(lerp(0.2, 0, k), lerp(2.3, 1.5, k), lerp(-6, -40, k));
       p.y -= dive * 14; p.z -= dive * 40; tgt.y -= dive * 8;
       look(C, p, tgt); L.userData.follow(v3(0, 1, 0));
-      post = { focus: lerp(7, 55, k), aperture: lerp(0.012, 0.004, k), maxBlur: 0.008, bloom: 0.6, bloomThreshold: 0.85, exposure: 1.05, gain: [0.98, 1.0, 1.06], lift: [-0.02, 0.02, 0.06], sat: 1.1, zoomBlur: dive * 0.25 + (1 - smooth(0, 0.35, lt)) * 0.2 };
+      post = { focus: lerp(7, 55, k), aperture: lerp(0.006, 0.003, k), maxBlur: 0.006, bloom: 0.6, bloomThreshold: 0.85, exposure: 1.05, gain: [0.98, 1.0, 1.06], lift: [-0.02, 0.02, 0.06], sat: 1.1, zoomBlur: dive * 0.25 + (1 - smooth(0, 0.35, lt)) * 0.2 };
     }
     return post;
   } };
@@ -175,14 +158,14 @@ export function sceneStreet(ctx, mode) {
       // AC units
       for (let k = 0; k < len * h / 18; k++) { const zz = z - ((r() * len) | 0), y = 6 + ((r() * (h - 6)) | 0); if (w.get(xf, y, zz) === B.win_dark || r() < 0.3) w.set(xf - side, y, zz, 'ac'); }
       // projecting neon signs
-      if (z > signEnd) for (let k = 0; k < 2; k++) {
-        const zz = z - 1 - ((r() * (len - 2)) | 0); const y = 6 + r() * Math.min(18, h - 8);
+      if (z > signEnd) for (let k = 0; k < 4; k++) {
+        const zz = z - 1 - ((r() * (len - 2)) | 0); const y = 5 + r() * Math.min(24, h - 7); const e = r() < 0.5 ? r() * 3.2 : 0;
         const txt = neonTxt[(r() * neonTxt.length) | 0]; const col = neonCol[(r() * neonCol.length) | 0];
-        const s = neonSign(txt, col, { vertical: r() < 0.7 }); const piv = new THREE.Group();
+        const s = neonSign(txt, col, { vertical: r() < 0.75, scale: (1 / 16) * (1.3 + r() * 0.9) }); const piv = new THREE.Group();
         const [sw, sh] = s.userData.size; s.rotation.y = PI / 2; // face along street (normal ±z)
-        s.position.set(side * -(sw / 2 + 0.3), -sh / 2, 0);
+        s.position.set(side * -(sw / 2 + 0.3 + e), -sh / 2, 0);
         piv.add(s); piv.position.set(xf + (side < 0 ? 1 : 0), y + sh / 2, zz + 0.5); S.add(piv);
-        const arm = cbox(sw + 0.4, 0.08, 0.08, '#222'); arm.position.set(side * -(sw / 2 + 0.2), 0.04, 0); piv.add(arm);
+        const arm = cbox(sw + 0.4 + e, 0.08, 0.08, '#222'); arm.position.set(side * -((sw + e) / 2 + 0.2), 0.04, 0); piv.add(arm); const arm2 = arm.clone(); arm2.position.y = -sh; piv.add(arm2);
         piv.userData.ph = r() * 6; piv.userData.m = 0.6 + r() * 0.6; signs.push(piv);
         if (lights.length < 6 && r() < 0.5) { const pl = new THREE.PointLight(col, 14, 13, 2); pl.position.set(side * 6, y, zz); S.add(pl); lights.push(pl); }
       }
@@ -193,8 +176,7 @@ export function sceneStreet(ctx, mode) {
   for (const [z, txt, col] of [[-18, '香港大押', '#ff3a3a'], [-42, '金龍酒家', '#ffd84a'], [-58, '夜市', '#3ff0ff']]) {
     if (rainy && z < -60) continue; const s = wallSign(txt, col, { px: 16, scale: 0.16 }); s.position.set(0, 15, z); S.add(s); const s2 = s.clone(); s2.rotation.y = PI; s2.position.z -= 0.01; S.add(s2);
   }
-  // street lamps
-  for (let z = 18; z > Z0 + 10; z -= 14) for (const side of [-1, 1]) { w.set(side * 6, 1, z, 'dark_metal'); w.set(side * 6, 2, z, 'dark_metal'); w.set(side * 6, 3, z, 'dark_metal'); w.set(side * 6, 4, z, 'dark_metal'); w.set(side * 6, 5, z, 'lamp'); }
+  hkStreetDetails(S, w, r, Z0, Z1, rainy);
   // tunnel portal (rain scene)
   let tunnelSign = null;
   if (rainy) {
@@ -209,6 +191,7 @@ export function sceneStreet(ctx, mode) {
   const roadGeoFix = new THREE.PlaneGeometry(10, 120); road.geometry.dispose(); road.geometry = roadGeoFix; road.scale.x = 1; S.add(road);
   // vehicles
   const taxis = []; for (const [x, z, ry] of [[3, -24, 0], [-3, -40, PI], [3, -55, 0], [-3.2, 10, PI]]) { const t = makeTaxi(); t.position.set(x, 1, z); t.rotation.y = ry; S.add(t); taxis.push(t); }
+  for (const [x, z, ry] of [[-3.1, -31, PI], [3.2, -47, 0], [3.2, -14, 0]]) { if (rainy && z > -20) continue; const mb = makeMinibus(r() < 0.5 ? '旺角' : '尖沙咀'); mb.position.set(x, 1, z); mb.rotation.y = ry; S.add(mb); }
   const bus = makeBus(3); bus.position.set(-2.6, 1, -70); bus.rotation.y = PI; S.add(bus);
   // crowd
   const crowd = []; for (let i = 0; i < 26; i++) { const p = makeCharacter(paintExtra(100 + i)); const side = r() < 0.5 ? -1 : 1; p.position.set(side * (6.2 + r() * 2.2), 1, 16 - r() * 85); p.userData.dir = r() < 0.5 ? 1 : -1; p.userData.sp = 0.9 + r() * 0.6; p.userData.ph = r() * 6; p.userData.z0 = p.position.z; p.rotation.y = p.userData.dir > 0 ? 0 : PI; S.add(p); crowd.push(p); }
@@ -351,4 +334,46 @@ export function sceneVoid(ctx) {
     return { focus: p.distanceTo(v3(0, 1.3, 0)), aperture: 0.015, maxBlur: 0.008, bloom: 0.35, bloomThreshold: 0.9, exposure: 1.0, gain: [1.0, 1.0, 0.99], lift: [0, 0.005, 0.015], sat: 0.92, vig: 0.3, grain: 0.04,
       fade: black > 0 ? 0.55 + black * 0.45 : grey * 0.55, fadeCol: black > 0 ? [0.5 * (1 - black), 0.5 * (1 - black), 0.5 * (1 - black)] : [0.5, 0.5, 0.5], zoomBlur: (1 - smooth(0, 0.3, lt)) * 0.15 };
   } };
+}
+
+// Mong Kok-style street dressing: window cages, laundry poles, bamboo scaffolding, roadside railings,
+// tall sodium street lamps, a zebra crossing with "look right" painted on the road.
+function hkStreetDetails(S, w, r, Z0, Z1, rainy) {
+  const metal = new THREE.MeshStandardMaterial({ color: '#8d949b', roughness: 0.45, metalness: 0.6 });
+  // window cages (iron grilles bolted outside windows)
+  for (const side of [-1, 1]) { const xf = side * 9; for (let z = Z1 - 1; z > Z0 + 2; z--) for (let y = 6; y < 36; y++) { const b = w.get(xf, y, z); if ((b === B.win_lit || b === B.win_dark) && r() < 0.22 && !w.get(xf - side, y, z)) w.set(xf - side, y, z, 'iron_bars'); } }
+  // laundry poles with clothes
+  const clothCols = ['#e8e4dc', '#d94a3a', '#3a6fd9', '#f0d060', '#7ac0a0', '#e88aa0', '#ffffff'];
+  for (let i = 0; i < 46; i++) {
+    const side = r() < 0.5 ? -1 : 1; const z = Z1 - 2 - r() * (Z1 - Z0 - 20); const y = 7 + ((r() * 20) | 0) + 0.8; const face = side < 0 ? -8 : 9; const len = 1.6 + r() * 1.2;
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.05), metal); pole.position.set(face - side * len / 2, y, z); S.add(pole);
+    const n = 1 + ((r() * 3) | 0); for (let k = 0; k < n; k++) { const cw = 0.35 + r() * 0.25, ch = 0.4 + r() * 0.35; const c = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 0.03), new THREE.MeshStandardMaterial({ color: clothCols[(r() * clothCols.length) | 0], roughness: 0.9 })); c.rotation.y = PI / 2; c.position.set(face - side * (0.4 + k * len / n), y - ch / 2, z); c.castShadow = true; S.add(c); }
+  }
+  // bamboo scaffolding on one building
+  { const bam = new THREE.MeshStandardMaterial({ color: '#c9a860', roughness: 0.8 }); const net = new THREE.MeshStandardMaterial({ color: '#3c7a4a', roughness: 0.9, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+    const x = 8.4, z0 = -2, z1 = -16, top = 22;
+    for (let z = z0; z >= z1; z -= 1.4) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, top, 0.07), bam); p.position.set(x, 1 + top / 2, z); S.add(p); }
+    for (let y = 2; y <= top; y += 1.6) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, z0 - z1), bam); p.position.set(x, 1 + y, (z0 + z1) / 2); S.add(p); }
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(z0 - z1, top - 8), net); n.rotation.y = PI / 2; n.position.set(x - 0.05, 1 + 8 + (top - 8) / 2, (z0 + z1) / 2); S.add(n); }
+  // roadside guardrails (with gaps at the crossing and the taxi stand)
+  for (const [x, gaps] of [[-4.5, [[-11, -16]]], [5.5, [[-11, -16], [10, -2]]]]) for (let z = Z1 - 1; z > Z0 + 18; z -= 2) {
+    if (gaps.some(([a, b]) => z <= a && z >= b)) continue;
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 2), metal); rail.position.set(x, 2.0, z - 1); S.add(rail);
+    const rail2 = rail.clone(); rail2.position.y = 1.35; S.add(rail2);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.08), metal); post.position.set(x, 1.52, z); S.add(post);
+    for (let k = 0.4; k < 2; k += 0.4) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.62, 0.03), metal); v.position.set(x, 1.67, z - k); S.add(v); }
+  }
+  // tall sodium street lamps arching over the road
+  const lampHead = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffa64a').multiplyScalar(3) });
+  let nl = 0;
+  for (let z = 16; z > Z0 + 14; z -= 16) for (const side of [-1, 1]) {
+    const x = side < 0 ? -4.4 : 5.4; const pole = new THREE.Mesh(new THREE.BoxGeometry(0.22, 8.5, 0.22), metal); pole.position.set(x, 1 + 4.25, z + (side > 0 ? 8 : 0)); S.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.14), metal); arm.position.set(x - side * 1.2, 9.4, pole.position.z); S.add(arm);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.4), lampHead); head.position.set(x - side * 2.3, 9.25, pole.position.z); S.add(head);
+    if (nl < 3 && pole.position.z > -30) { const pl = new THREE.PointLight('#ff9a40', 18, 16, 2); pl.position.set(head.position.x, 8.8, head.position.z); S.add(pl); nl++; }
+  }
+  // zebra crossing + painted "look right" (望右)
+  const white = new THREE.MeshStandardMaterial({ color: '#d8d8d2', roughness: 0.6 });
+  for (let x = -3.6; x < 4.8; x += 0.9) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 4.2), white); st.position.set(x, 1.035, -13.5); st.receiveShadow = true; S.add(st); }
+  for (const [x, rot] of [[2.6, 0], [-1.6, PI]]) { const t = wallSign('望右', '#e8e0c0', { px: 16, scale: 0.07, bg: null, glow: 0.9 }); t.rotation.set(-PI / 2, 0, rot); t.position.set(x, 1.04, -10.4); S.add(t); }
 }

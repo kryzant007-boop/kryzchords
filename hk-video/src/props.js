@@ -155,3 +155,20 @@ export function makeTower(seed, w, h, { litFrac = 0.5, facade = '#3a3f48', warm 
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), [mat, mat, roof, roof, mat, mat]); m.position.y = h / 2;
   m.userData.mat = mat; return m;
 }
+
+// Hong Kong public light bus (minibus): cream body, red roof band, orange destination board — faces -z
+export function makeMinibus(dest = '旺角') {
+  const g = new THREE.Group(); const L = 6.2, Wd = 2.0;
+  const body = cbox(Wd, 1.2, L, '#efe8d2', { rough: 0.4 }); body.position.y = 1.0; g.add(body);
+  const win = cbox(Wd + 0.02, 0.75, L - 1.2, '#1a222c', { rough: 0.1, metal: 0.5 }); win.position.set(0, 1.95, 0.3); g.add(win);
+  const lit = cbox(Wd + 0.03, 0.5, L - 1.6, '#ffe0a8', { emissive: 0.9 }); lit.position.set(0, 1.95, 0.4); lit.scale.set(1, 1, 1); g.add(lit);
+  const top = cbox(Wd, 0.45, L - 0.3, '#c8262b', { rough: 0.5 }); top.position.set(0, 2.55, 0.1); g.add(top);
+  const roof = cbox(Wd - 0.1, 0.12, L - 0.6, '#efe8d2'); roof.position.set(0, 2.84, 0.2); g.add(roof);
+  const front = cbox(Wd, 0.9, 0.06, '#1a222c', { rough: 0.1, metal: 0.5 }); front.position.set(0, 1.95, -L / 2 + 0.25); g.add(front);
+  const t = textTexture(dest, { color: '#ffb02a', bg: '#140c06', px: 12 });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.3), new THREE.MeshBasicMaterial({ map: t.tex, color: new THREE.Color(2, 2, 2) })); board.rotation.y = Math.PI; board.position.set(0, 2.55, -L / 2 + 0.14); board.rotation.y = 0; board.position.z = -L / 2 + 0.12; board.rotateY(Math.PI); g.add(board);
+  for (const [x, z] of [[-0.85, -2], [0.85, -2], [-0.85, 2], [0.85, 2]]) { const w = cbox(0.3, 0.64, 0.64, '#151515'); w.position.set(x, 0.32, z); g.add(w); }
+  const hl = (x) => { const h = cbox(0.3, 0.16, 0.05, '#fff4d8', { emissive: 2.2 }); h.position.set(x, 0.8, -L / 2 - 0.02); g.add(h); }; hl(-0.7); hl(0.7);
+  const tl = (x) => { const h = cbox(0.25, 0.2, 0.05, '#ff1a1a', { emissive: 2.4 }); h.position.set(x, 0.9, L / 2 + 0.02); g.add(h); }; tl(-0.75); tl(0.75);
+  return g;
+}
