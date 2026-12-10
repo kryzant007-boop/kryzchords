@@ -191,7 +191,8 @@ export function sceneStreet(ctx, mode) {
   const roadGeoFix = new THREE.PlaneGeometry(10, 120); road.geometry.dispose(); road.geometry = roadGeoFix; road.scale.x = 1; S.add(road);
   // vehicles
   const taxis = []; for (const [x, z, ry] of [[3, -24, 0], [-3, -40, PI], [3, -55, 0], [-3.2, 10, PI]]) { const t = makeTaxi(); t.position.set(x, 1, z); t.rotation.y = ry; S.add(t); taxis.push(t); }
-  for (const [x, z, ry] of [[-3.1, -31, PI], [3.2, -47, 0], [3.2, -14, 0]]) { if (rainy && z > -20) continue; const mb = makeMinibus(r() < 0.5 ? '旺角' : '尖沙咀'); mb.position.set(x, 1, z); mb.rotation.y = ry; S.add(mb); }
+  for (const [x, z, ry] of [[-3.1, -31, PI], [3.2, -47, 0], [3.2, -14, 0]]) { if (rainy && x > 0) continue; const mb = makeMinibus(r() < 0.5 ? '旺角' : '尖沙咀'); mb.position.set(x, 1, z); mb.rotation.y = ry; S.add(mb); }
+  if (rainy) { taxis[0].visible = false; taxis[2].visible = false; }
   const bus = makeBus(3); bus.position.set(-2.6, 1, -70); bus.rotation.y = PI; S.add(bus);
   // crowd
   const crowd = []; for (let i = 0; i < 26; i++) { const p = makeCharacter(paintExtra(100 + i)); const side = r() < 0.5 ? -1 : 1; p.position.set(side * (6.2 + r() * 2.2), 1, 16 - r() * 85); p.userData.dir = r() < 0.5 ? 1 : -1; p.userData.sp = 0.9 + r() * 0.6; p.userData.ph = r() * 6; p.userData.z0 = p.position.z; p.rotation.y = p.userData.dir > 0 ? 0 : PI; S.add(p); crowd.push(p); }
