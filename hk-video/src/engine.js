@@ -4,7 +4,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { rng } from './tex.js';
 
-export const W = 720, H = 720;
+export let W = 720, H = 720;
+export function setSize(w, h) { W = w; H = h; }
 const FSQ = new THREE.PlaneGeometry(2, 2); const qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 function fsPass(frag, uniforms) {
   const m = new THREE.ShaderMaterial({ uniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: frag, depthTest: false, depthWrite: false });
@@ -83,8 +84,15 @@ export class Engine {
         else if(mode<5.5){ // block wipe: squares shrink away revealing the next scene
           vec2 g=uv*11.; vec2 id=floor(g); vec2 f=fract(g); float thr=(id.x+ (10.-id.y))/20.*0.7 + hsh2(id)*0.3; float l=clamp((k-thr*0.9)*5.,0.,1.);
           float m=max(abs(f.x-.5),abs(f.y-.5))*2.; c = m < 1.-l ? A(uv): Bt(uv); }
-        else { // warm light leak
+        else if(mode<6.5){ // warm light leak
           c=mix(A(uv),Bt(uv),smoothstep(.2,.8,k)); float g=smoothstep(0.,1.,uv.x*0.7+uv.y*0.5); c+=vec3(1.,.78,.55)*s*0.45*g; }
+        else if(mode<7.5){ // vertical fall smear
+          float e=smoothstep(0.,1.,k); vec2 oa=vec2(0.,-e*1.1), ob=vec2(0.,(1.-e)*1.1); vec3 ca=vec3(0.), cb=vec3(0.);
+          for(int i=0;i<14;i++){ float f=(float(i)/13.-.5)*0.3*s; ca+=A(uv+oa+vec2(0.,f)); cb+=Bt(uv+ob+vec2(0.,f)); }
+          c=mix(ca/14.,cb/14.,smoothstep(.4,.6,k)); }
+        else { // green glow radial wipe (payphone screen)
+          float d=length((uv-.5)*vec2(0.5625,1.)); float rr=k*1.25; float edge=smoothstep(rr,rr-0.06,d);
+          c=mix(A(uv),Bt(uv),edge); float ring=exp(-abs(d-rr)*28.)*s; c+=vec3(0.35,1.,0.55)*ring*1.4 + vec3(0.1,0.35,0.15)*s*(1.-edge); }
         gl_FragColor=vec4(c*w,1.);
       }`, { a: { value: null }, b: { value: null }, k: { value: 0 }, w: { value: 1 }, mode: { value: 0 }, t: { value: 0 }, punch: { value: 0 } });
     this.blend.m.blending = THREE.AdditiveBlending; this.blend.m.transparent = true;
@@ -190,10 +198,10 @@ export function makeRain(n = 2500, area = 40, height = 30, seed = 9) {
 }
 
 // instanced flutter particles (petals / papers)
-export function makeFlutter(n, { size = 0.12, color = '#f7b6cf', seed = 3, area = [20, 10, 20], aspect = 1 } = {}) {
+export function makeFlutter(n, { size = 0.12, color = '#f7b6cf', seed = 3, area = [20, 10, 20], aspect = 1, glow = 0 } = {}) {
   const r = rng(seed); const P = []; for (let i = 0; i < n; i++) P.push({ x: (r() - .5) * area[0], y: r() * area[1], z: (r() - .5) * area[2], s: 0.5 + r(), ph: r() * 6.28, sp: 0.6 + r() * 0.8, c: r() });
   const geo = new THREE.PlaneGeometry(size, size * aspect);
-  const m = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.8 });
+  const m = glow ? new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(glow), side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.8 });
   const im = new THREE.InstancedMesh(geo, m, n); im.castShadow = false; im.frustumCulled = false;
   const tint = new THREE.Color(); for (let i = 0; i < n; i++) { tint.set(color).offsetHSL(0, 0, (P[i].c - 0.5) * 0.12); im.setColorAt(i, tint); }
   const o = new THREE.Object3D();

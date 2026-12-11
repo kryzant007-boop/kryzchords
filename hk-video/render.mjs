@@ -7,10 +7,11 @@ const srv = http.createServer((q, s) => { const p = path.join(root, decodeURICom
 const port = srv.address().port;
 const [mode, out, a, b, step = '1', nsub = '2'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const pg = await br.newPage({ viewport: { width: 720, height: 720 } });
+const VW = +(process.env.VW || 720), VH = +(process.env.VH || 720);
+const pg = await br.newPage({ viewport: { width: VW, height: VH } });
 pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text().slice(0, 300)); });
 pg.on('pageerror', (e) => { console.log('[pageerror]', e.message); process.exit(1); });
-await pg.goto(`http://localhost:${port}/index.html`); await pg.waitForFunction('window.ready === true', null, { timeout: 120000 });
+await pg.goto(`http://localhost:${port}/${process.env.PAGE || 'index.html'}`); await pg.waitForFunction('window.ready === true', null, { timeout: 120000 });
 const save = async (name) => { const d = await pg.evaluate(() => window.grab()); fs.writeFileSync(path.join(out, name), Buffer.from(d.split(',')[1], 'base64')); };
 if (mode === 'chars') {
   for (const v of [0, 1, 2]) { await pg.evaluate((v) => window.renderCharacters(v), v); await save(`chars_${v}.png`); }

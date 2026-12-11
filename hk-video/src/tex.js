@@ -7,7 +7,7 @@ export function rng(seed) {
 }
 export const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
-const T = 16, COLS = 8, ROWS = 8;
+const T = 16, COLS = 8, ROWS = 12;
 export const TILE = {};
 const painters = [];
 function tile(name, fn) { TILE[name] = painters.length; painters.push(fn); }
@@ -142,6 +142,29 @@ tile('paper_wall', (px, r) => {
 });
 tile('ac_unit', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const grill = x > 2 && x < 13 && y > 2 && y < 13 && (y % 2 === 0); px(x, y, grill ? '#8f918c' : ['#d0d0c8', '#c8c8c0'][(r() * 2) | 0]); } });
 tile('gravel', (px, r) => ramp(px, r, ['#827b77', '#6e6763', '#958e8a', '#5c5652'], [.3, .3, .25, .15]));
+
+
+// ---- more block types in the style of real Minecraft blocks (original pixel art) ----
+const planks = (cols, seam) => (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const sm = y % 4 === 3 || x === (((y >> 2) * 7 + 3) % 16); px(x, y, sm ? seam : cols[(r() * cols.length) | 0]); } };
+tile('spruce_planks', planks(['#6e4f2f', '#654829', '#775633'], '#3f2c18'));
+tile('birch_planks', planks(['#d7c58a', '#cdbb80', '#e0cf95'], '#a8955c'));
+tile('deepslate_tiles', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, (x % 8 === 7 || y % 8 === 7) ? '#1f1f24' : ['#3c3c43', '#36363d', '#42424a'][(r() * 3) | 0]); });
+tile('polished_andesite', (px, r) => { ramp(px, r, ['#868a8b', '#8f9394', '#7e8283'], [.5, .3, .2]); for (let i = 0; i < T; i++) { px(i, 0, '#a2a6a7'); px(0, i, '#a2a6a7'); px(i, 15, '#6a6e6f'); px(15, i, '#6a6e6f'); } });
+tile('mossy_cobble', (px, r) => { ramp(px, r, ['#7a7a7a', '#8c8c8c', '#666666'], [.4, .35, .25]); for (let i = 0; i < 70; i++) px((r() * 16) | 0, (r() * 16) | 0, ['#5b7a34', '#6b8a3c', '#4c6a2c'][(r() * 3) | 0]); });
+tile('quartz_pillar', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, (x === 0 || x === 15) ? '#cfc8bb' : (x === 1 || x === 14) ? '#f6f1e8' : ['#ebe5da', '#e6e0d4'][(r() * 2) | 0]); });
+tile('prismarine', (px, r) => ramp(px, r, ['#5e9e90', '#6aa89a', '#538b7f', '#78b5a7', '#4f7f8a'], [.3, .25, .2, .15, .1]));
+tile('copper', (px, r) => { ramp(px, r, ['#c06b4a', '#b4613f', '#cc7a56'], [.5, .3, .2]); for (let i = 0; i < T; i += 5) for (let x = 0; x < T; x++) px(x, i, '#9a4f33'); });
+tile('oxidized_copper', (px, r) => { ramp(px, r, ['#52a283', '#4b9579', '#5bb090', '#468a70'], [.35, .3, .2, .15]); });
+tile('sea_lantern', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const e = x < 2 || x > 13 || y < 2 || y > 13; px(x, y, e ? '#a8cfc4' : ((x + y) % 5 === 0 ? '#ffffff' : ['#d8f0ea', '#c8e8e0', '#eaf8f4'][(r() * 3) | 0])); } });
+tile('redstone_lamp', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const g = x % 5 === 0 || y % 5 === 0; px(x, y, g ? '#7a4a22' : ['#ffcf6a', '#ffbf4a', '#ffe08a'][(r() * 3) | 0]); } });
+tile('glowstone', (px, r) => ramp(px, r, ['#ffd27a', '#f2b75a', '#ffe7a8', '#c8913f'], [.35, .3, .2, .15]));
+for (const [n, c] of [['red', '#9c2a24'], ['green', '#4a6b24'], ['lime', '#5fa418'], ['yellow', '#e9b31c'], ['orange', '#df6a0c'], ['blue', '#2c2e8c'], ['light_blue', '#2389c6'], ['cyan', '#157788'], ['purple', '#641f9c'], ['magenta', '#a9309f'], ['brown', '#603b1f'], ['light_gray', '#7d7d73']]) tile('c_' + n, (px, r) => { const b = hex(c); for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const k = 1 + (r() - 0.5) * 0.06; px(x, y, `rgb(${b[0] * k | 0},${b[1] * k | 0},${b[2] * k | 0})`); } });
+tile('white_wool', (px, r) => ramp(px, r, ['#e9ecec', '#dfe2e2', '#f2f4f4'], [.5, .3, .2]));
+tile('green_wool', (px, r) => ramp(px, r, ['#3e6b23', '#467728', '#365e1e'], [.5, .3, .2]));
+tile('iron_block', (px, r) => { ramp(px, r, ['#dcdcdc', '#d2d2d2', '#e6e6e6'], [.5, .3, .2]); for (let i = 0; i < T; i++) { px(i, 0, '#f4f4f4'); px(i, 15, '#a8a8a8'); } });
+tile('smooth_sandstone', (px, r) => ramp(px, r, ['#d8cb9b', '#dfd3a5', '#d1c393'], [.5, .3, .2]));
+tile('spruce_log', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, x % 3 === 0 ? '#2e1f12' : ['#3d2a17', '#46311c'][(r() * 2) | 0]); });
+tile('tinted_glass', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const e = x === 0 || y === 0 || x === 15 || y === 15; if (e) px(x, y, '#3a3040'); else if (r() < 0.1) px(x, y, '#5a4a62'); } });
 
 export function makeAtlas() {
   const c = document.createElement('canvas'); c.width = T * COLS; c.height = T * ROWS;

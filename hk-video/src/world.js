@@ -23,6 +23,12 @@ def('neon_pink', 'neon_pink', 'e', 3); def('neon_cyan', 'neon_cyan', 'e', 3); de
 def('tile_floor', 'tile_floor'); def('void', 'void'); def('quartz', 'quartz'); def('cherry_planks', 'cherry_planks');
 def('tunnel_tile', 'tunnel_tile'); def('tunnel_red', 'tunnel_red'); def('metal', 'metal'); def('dark_metal', 'dark_metal');
 def('hedge', 'hedge'); def('roof', 'roof_tile'); def('pink', 'pink_concrete'); def('paper_wall', 'paper_wall'); def('ac', 'ac_unit'); def('gravel', 'gravel');
+def('spruce_planks', 'spruce_planks'); def('birch_planks', 'birch_planks'); def('deepslate', 'deepslate_tiles'); def('andesite', 'polished_andesite');
+def('mossy_cobble', 'mossy_cobble'); def('quartz_pillar', 'quartz_pillar'); def('prismarine', 'prismarine'); def('copper', 'copper'); def('ox_copper', 'oxidized_copper');
+def('sea_lantern', 'sea_lantern', 'e', 2.4); def('redstone_lamp', 'redstone_lamp', 'e', 2.2); def('glowstone', 'glowstone', 'e', 2.4);
+for (const n of ['red', 'green', 'lime', 'yellow', 'orange', 'blue', 'light_blue', 'cyan', 'purple', 'magenta', 'brown', 'light_gray']) def('c_' + n, 'c_' + n);
+def('white_wool', 'white_wool'); def('green_wool', 'green_wool'); def('iron_block', 'iron_block'); def('smooth_sandstone', 'smooth_sandstone');
+def('spruce_log', ['log_top', 'log_top', 'spruce_log']); def('tinted_glass', 'tinted_glass', 'g');
 export const BDEF = DEFS;
 
 export class World {
