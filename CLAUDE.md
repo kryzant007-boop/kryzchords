@@ -41,3 +41,16 @@ Learn the techniques, never copy its characters, lyrics or shots.
 - Datamosh = real codec effect: render a HARD cut at that moment, then run `hk-video/tools/datamosh.py`
   on the clips either side (keyframe removed; `--bloom N` repeats a motion frame so the smear swells).
   Best at cuts into strong motion; offer it in the transition menu as "Datamosh" and "Datamosh + bloom".
+
+## Minecraft fidelity rule (at least 95% real Minecraft)
+- Build at least 95% of everything on screen from things that exist in Minecraft, on the 1-block grid:
+  full blocks, slabs, stairs, fences/walls, glass panes, iron bars, trapdoors, doors, carpets, signs,
+  banners, lanterns, chains, item frames, flower pots, plants, mobs/boats/minecarts in Minecraft shapes,
+  Minecraft particles (rain, smoke, hearts, block-break bits).
+- Not allowed (unless Minecraft can't do it): smooth meshes, cones, cylinders, curved roofs, thin
+  free-form poles/wires, flat painted "fake" building facades, non-grid scaling of blocks, flat cloth planes.
+  Buildings are built block by block (windows = glass panes/glowstone, signs = blocks + sign/banner text).
+- The ≤5% exceptions are things Minecraft animation can't do: camera moves, lighting/shaders, bloom, depth of
+  field, motion blur, transitions, datamosh, colour grade, text the user adds.
+- Textures: draw original pixel textures that match each real block type (never copy Mojang's texture files).
+- Characters keep exact Minecraft proportions (original skins, never Steve/Alex).
