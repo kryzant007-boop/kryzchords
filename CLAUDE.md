@@ -54,3 +54,8 @@ Learn the techniques, never copy its characters, lyrics or shots.
   field, motion blur, transitions, datamosh, colour grade, text the user adds.
 - Textures: draw original pixel textures that match each real block type (never copy Mojang's texture files).
 - Characters keep exact Minecraft proportions (original skins, never Steve/Alex).
+
+## Camera style: drone shots (user preference)
+- Default to drone-style camera work: smooth flying moves, high aerial reveals, orbits around landmarks,
+  fly-overs, dives and fly-throughs, steady (no handheld shake unless asked). Details to be refined from the
+  user's drone sample video.
