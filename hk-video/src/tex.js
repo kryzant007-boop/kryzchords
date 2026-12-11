@@ -7,7 +7,7 @@ export function rng(seed) {
 }
 export const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
-const T = 16, COLS = 8, ROWS = 12;
+const T = 16, COLS = 8, ROWS = 16;
 export const TILE = {};
 const painters = [];
 function tile(name, fn) { TILE[name] = painters.length; painters.push(fn); }
@@ -165,6 +165,34 @@ tile('iron_block', (px, r) => { ramp(px, r, ['#dcdcdc', '#d2d2d2', '#e6e6e6'], [
 tile('smooth_sandstone', (px, r) => ramp(px, r, ['#d8cb9b', '#dfd3a5', '#d1c393'], [.5, .3, .2]));
 tile('spruce_log', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, x % 3 === 0 ? '#2e1f12' : ['#3d2a17', '#46311c'][(r() * 2) | 0]); });
 tile('tinted_glass', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const e = x === 0 || y === 0 || x === 15 || y === 15; if (e) px(x, y, '#3a3040'); else if (r() < 0.1) px(x, y, '#5a4a62'); } });
+
+
+// ---- "Kiss Me" set: farm, music, night blocks (original pixel art in Minecraft style) ----
+tile('wheat', (px, r) => { for (const x0 of [1, 4, 7, 10, 13]) { const h = 9 + ((r() * 5) | 0); for (let y = 16 - h; y < 16; y++) px(x0 + (y % 3 === 0 ? 1 : 0), y, y < 16 - h + 4 ? ['#d8b850', '#c9a640', '#e6c968'][(r() * 3) | 0] : ['#b89a3a', '#a68a30'][(r() * 2) | 0]); for (let y = 16 - h; y < 16 - h + 4; y++) px(x0 + 1, y, '#e2c45c'); } });
+tile('hay_side', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, (y === 3 || y === 12) ? '#7a4a1e' : ['#d4b24a', '#c8a43e', '#dcbc58', '#b8942f'][(r() * 4) | 0]); });
+tile('hay_top', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); px(x, y, d > 6.5 ? '#b8942f' : ['#d4b24a', '#c8a43e', '#e0c262'][(r() * 3) | 0]); } });
+tile('pumpkin_side', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, (x % 5 === 0) ? '#b8620e' : ['#e0801c', '#d47414', '#ea8c28'][(r() * 3) | 0]); });
+tile('jack_face', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))); const mouth = (y >= 9 && y <= 11 && x >= 3 && x <= 12 && !(y === 9 && (x === 6 || x === 9))); px(x, y, eye || mouth ? '#ffd860' : (x % 5 === 0 ? '#b8620e' : ['#e0801c', '#d47414'][(r() * 2) | 0])); } });
+tile('note_block', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const edge = x === 0 || y === 0 || x === 15 || y === 15; px(x, y, edge ? '#3a2416' : ['#6a4428', '#5e3c22', '#74492b'][(r() * 3) | 0]); } for (let y = 4; y < 12; y++) px(9, y, '#1e120a'); for (let x = 6; x < 10; x++) { px(x, 11, '#1e120a'); px(x, 10, '#1e120a'); } px(10, 4, '#1e120a'); px(11, 5, '#1e120a'); });
+tile('jukebox_side', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const edge = x < 2 || x > 13 || y < 2 || y > 13; px(x, y, edge ? '#4a2e1a' : ['#7a5030', '#6e4628'][(r() * 2) | 0]); } });
+tile('jukebox_top', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const d = Math.hypot(x - 7.5, y - 7.5); px(x, y, d < 5 ? (d < 1.5 ? '#c83030' : '#1a1a1e') : ['#6e4628', '#7a5030'][(r() * 2) | 0]); } });
+tile('chain', (px, r) => { for (let y = 0; y < T; y++) { const a = (y >> 2) % 2; if (a) { px(7, y, '#3a3f4a'); px(8, y, '#5a6070'); } else { px(6, y, '#3a3f4a'); px(9, y, '#3a3f4a'); if (y % 4 === 0 || y % 4 === 3) { px(7, y, '#5a6070'); px(8, y, '#5a6070'); } } } });
+tile('lantern', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const edge = x < 2 || x > 13 || y < 2 || y > 13; px(x, y, edge ? '#2c2f36' : ((x + y) % 4 === 0 ? '#fff2b0' : ['#ffc85a', '#ffb840', '#ffd878'][(r() * 3) | 0])); } });
+tile('end_rod', (px, r) => { for (let y = 0; y < T; y++) for (let x = 6; x < 10; x++) px(x, y, ['#fdf6f0', '#f4ece6'][(r() * 2) | 0]); });
+tile('amethyst', (px, r) => ramp(px, r, ['#8a5cc8', '#9d6fd8', '#7a4cb4', '#b48ae8', '#6a3ca4'], [.3, .25, .2, .15, .1]));
+tile('firefly_bush', (px, r) => { for (let x = 0; x < T; x++) { if (r() < .3) continue; const h = 7 + ((r() * 8) | 0); for (let y = 16 - h; y < 16; y++) px(x, y, ['#2f5a24', '#3a6a2c', '#24481c'][(r() * 3) | 0]); } for (let i = 0; i < 5; i++) px((r() * 16) | 0, (r() * 9) | 0, '#f4ff8a'); });
+tile('oak_log', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, x % 4 === 0 ? '#4a3620' : ['#6b5032', '#5f472c', '#755a38'][(r() * 3) | 0]); });
+tile('flower_rose', flower('#d42a2a', '#8a1010'));
+tile('flower_corn', flower('#4a6ae0', '#2a3aa0'));
+tile('flower_daisy', flower('#f6f6f2', '#f2c84b'));
+tile('flower_allium', flower('#b86ae0', '#8a3ab8'));
+tile('pink_petals', (px, r) => { for (let i = 0; i < 26; i++) { const x = (r() * 15) | 0, y = (r() * 15) | 0; px(x, y, '#f4a8c8'); px(x + 1, y, '#e88ab4'); px(x, y + 1, '#fbc8dc'); } });
+tile('farmland', (px, r) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) px(x, y, y % 4 === 0 ? '#3e2814' : ['#5a3a1e', '#4e3218', '#64422a'][(r() * 3) | 0]); });
+tile('bookshelf', (px, r) => { const cols = ['#8a2a2a', '#2a5a8a', '#2a7a3a', '#c8a040', '#6a3a8a']; for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const shelf = y === 0 || y === 7 || y === 8 || y === 15; px(x, y, shelf ? '#b8945a' : (x % 2 ? cols[((x >> 1) + (y > 7 ? 3 : 0)) % 5] : '#3a2614')); } });
+tile('moss', (px, r) => ramp(px, r, ['#5a7a2c', '#4e6c26', '#668a34', '#43601e'], [.35, .3, .2, .15]));
+tile('glass_pane', (px, r) => { for (let i = 0; i < T; i++) { px(i, 0, '#cfe4ee'); px(i, 15, '#cfe4ee'); px(0, i, '#cfe4ee'); px(15, i, '#cfe4ee'); px(7, i, '#cfe4ee'); px(i, 7, '#cfe4ee'); } px(3, 3, '#ffffff'); px(4, 4, '#ffffff'); });
+tile('white_concrete2', (px, r) => ramp(px, r, ['#e8e8e4', '#eeeeea', '#e2e2de'], [.5, .3, .2]));
+tile('red_carpet', (px, r) => ramp(px, r, ['#b02a2a', '#a02424', '#bc3232'], [.5, .3, .2]));
 
 export function makeAtlas() {
   const c = document.createElement('canvas'); c.width = T * COLS; c.height = T * ROWS;

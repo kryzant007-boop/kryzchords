@@ -131,10 +131,10 @@ export class Engine {
 
 // ---------------- sky dome with gradient + sun + stars ----------------
 export function makeSky(p) {
-  const u = { top: { value: new THREE.Color(p.top) }, mid: { value: new THREE.Color(p.mid) }, hor: { value: new THREE.Color(p.hor) }, sunDir: { value: new THREE.Vector3(...p.sunDir).normalize() }, sunCol: { value: new THREE.Color(p.sunCol || '#ffd9a0') }, sunSize: { value: p.sunSize ?? 0.03 }, stars: { value: p.stars || 0 }, below: { value: new THREE.Color(p.below || p.hor) } };
+  const u = { milky: { value: p.milky || 0 }, top: { value: new THREE.Color(p.top) }, mid: { value: new THREE.Color(p.mid) }, hor: { value: new THREE.Color(p.hor) }, sunDir: { value: new THREE.Vector3(...p.sunDir).normalize() }, sunCol: { value: new THREE.Color(p.sunCol || '#ffd9a0') }, sunSize: { value: p.sunSize ?? 0.03 }, stars: { value: p.stars || 0 }, below: { value: new THREE.Color(p.below || p.hor) } };
   const m = new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: `uniform vec3 top,mid,hor,sunCol,below; uniform vec3 sunDir; uniform float sunSize,stars; varying vec3 vD;
+    fragmentShader: `uniform vec3 top,mid,hor,sunCol,below; uniform vec3 sunDir; uniform float sunSize,stars,milky; varying vec3 vD;
       float h(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
       void main(){ vec3 d=normalize(vD); float y=d.y;
         vec3 c = y>0. ? mix(mix(hor,mid,smoothstep(0.,.18,y)),top,smoothstep(.18,.7,y)) : mix(hor,below,smoothstep(0.,-.15,y));
@@ -143,7 +143,8 @@ export function makeSky(p) {
         vec3 sx=normalize(cross(sunDir,vec3(0,1,0))); vec3 sy=cross(sx,sunDir);
         vec2 sp=vec2(dot(d,sx),dot(d,sy)); float sq=step(max(abs(sp.x),abs(sp.y)),sunSize)*step(0.,sd);
         c+=sunCol*sq*6.; c+=sunCol*pow(max(sd,0.),18.)*0.55 + sunCol*pow(max(sd,0.),400.)*1.5;
-        if(stars>0.){ vec3 q=floor(d*260.); float s=step(.9992,h(q))*stars*smoothstep(0.02,.25,y); c+=vec3(s); }
+        if(stars>0.){ vec3 q=floor(d*260.); float band=milky*exp(-pow(dot(d,normalize(vec3(0.95,0.05,0.3))),2.)*14.); float s=step(.9992-band*0.012,h(q))*stars*smoothstep(0.02,.25,y); c+=vec3(s)*(1.+band);
+          c+=vec3(0.55,0.42,0.75)*band*0.35*smoothstep(0.,.3,y)*(0.6+0.4*h(floor(d*40.))); }
         gl_FragColor=vec4(c,1.); }` });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), m); mesh.frustumCulled = false; mesh.renderOrder = -10;
   mesh.userData.u = u; return mesh;

@@ -137,6 +137,29 @@ export function paintBoy() {
   return S.c;
 }
 
+// ---- outfit changes (same faces): girl's dress, boy's formal clothes ----
+function restyle(canvas, slim, paint) { const S = new SkinPainter(slim); S.g.drawImage(canvas, 0, 0);
+  for (const part of ['body', 'armR', 'armL', 'legR', 'legL']) for (const lay of ['b', 'o']) { const [u, v, w, h, d] = S.L[part][lay]; S.g.clearRect(u, v, 2 * (w + d), h + d); }
+  paint(S); return S.c; }
+export function paintGirlDress() {
+  const D = { l: '#f4e6fb', b: '#e6cdf2', s: '#cfaee0', d: '#b48fca' }, SK = { b: '#f7dccb', s: '#eec7b2' }, H = { m: '#a07b6c', l: '#b8968a', d: '#86624f' };
+  return restyle(paintGirl(), true, (S) => {
+    S.all('body', 'b', (f, x, y) => (f === 'top' ? D.l : y === 0 && f === 'front' && x > 1 && x < 6 ? '#ffffff' : y === 4 || y === 5 ? (f === 'front' && (x === 3 || x === 4) ? '#ffffff' : D.d) : y % 4 === 3 && x % 3 === 0 ? D.l : D.b));
+    S.face('body', 'o', 'back', (x, y) => (y < 8 ? [H.m, H.l, H.m, H.d][(x + (y >> 2)) % 4] : null));
+    S.face('body', 'o', 'front', (x, y) => ((x === 0 || x === 7) && y < 5 ? H.m : null));
+    for (const a of ['armR', 'armL']) { S.all(a, 'b', (f, x, y) => (f === 'top' ? D.l : y < 3 ? D.b : f === 'back' ? SK.s : SK.b)); S.all(a, 'o', (f, x, y) => (f !== 'bottom' && y < 3 ? (y === 2 ? D.d : D.l) : null)); }
+    for (const l of ['legR', 'legL']) { S.all(l, 'b', (f, x, y) => (f === 'bottom' ? '#d8d0e0' : y >= 11 ? '#f4f0f6' : y === 10 ? '#cfc4d8' : SK.b));
+      S.all(l, 'o', (f, x, y) => (f === 'top' ? D.b : f === 'bottom' ? null : y < 7 ? (y === 6 ? D.d : y % 3 === 2 && x % 2 ? D.l : D.b) : null)); }
+  });
+}
+export function paintBoyFormal() {
+  const W = { b: '#f2f2ee', s: '#d8d8d2' }, N = { b: '#1e2432', s: '#141824' }, SK = { b: '#c99670', s: '#b5815d' };
+  return restyle(paintBoy(), false, (S) => {
+    S.all('body', 'b', (f, x, y) => (f === 'top' ? W.b : f === 'front' && (x === 3 || x === 4) && y > 0 && y < 10 && y % 3 === 1 ? '#c8c8c0' : f === 'front' && y === 0 && (x === 3 || x === 4) ? SK.s : (f === 'left' || f === 'right') ? W.s : y === 11 ? N.b : W.b));
+    for (const a of ['armR', 'armL']) S.all(a, 'b', (f, x, y) => (f === 'top' ? W.b : y >= 10 ? SK.b : y === 9 ? W.s : f === 'back' ? W.s : W.b));
+    for (const l of ['legR', 'legL']) S.all(l, 'b', (f, x, y) => (f === 'bottom' ? '#111' : y >= 11 ? '#151515' : y === 10 ? '#1c1c1c' : x === 0 && f === 'front' ? N.s : N.b));
+  });
+}
 // random background pedestrians
 export function paintExtra(seed) {
   const S = new SkinPainter(false); const r = rng(seed);
@@ -223,5 +246,8 @@ export function pose(ch, p = {}) {
   if (p.holdHand) { R.armL.rotation.x = -0.15 + sw * 0.15; R.armL.rotation.z = 0.25; }
   if (p.holdHandR) { R.armR.rotation.x = -0.15 + sw * 0.15; R.armR.rotation.z = -0.25; }
   if (p.windLean) { R.body.rotation.x -= p.windLean * 0.15; R.head.rotation.x += p.windLean * 0.3; R.armR.rotation.x = -0.9 * p.windLean; R.armR.rotation.z = 0.5 * p.windLean; }
+  if (p.offerHand) { R.armR.rotation.x = -1.25 * p.offerHand; R.armR.rotation.y = 0.2 * p.offerHand; }
+  if (p.danceHold) { R.armR.rotation.set(-1.1, 0, 0.35); R.armL.rotation.set(-1.0, 0, -0.55); }
+  if (p.kiss) { R.head.rotation.x = -0.18 * p.kiss; R.head.rotation.z = 0.12 * p.kiss; R.body.rotation.x -= 0.03 * p.kiss; }
   if (p.sit) { R.armR.rotation.x = -0.55; R.armL.rotation.x = -0.55; R.armR.rotation.z = 0.1; R.armL.rotation.z = -0.1; }
 }
