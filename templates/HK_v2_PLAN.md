@@ -26,7 +26,7 @@ Times were measured from your song clip. Lines are described by what they mean; 
 **Questions from me**
 | # | Question | Your answer |
 |---|---|---|
-| Q1 | The English lines you pasted at the top (about the night together and turning into strangers) are **not in your 35 s clip**; the clip starts with a different English line. Use the same clip, or send a longer clip that includes those lines? | |
+| Q1 | ✅ Settled: your corrected lyrics match the clip (2 English lines, then 4 Cantonese lines; each Cantonese line is sung in two halves, so the table has 10 rows). | — |
 | Q2 | Should the camera feel like one continuous journey (scenes fly into each other), or separate shots with clear beat cuts? | |
 | Q3 | Characters small in a big block world (like the reference), or closer so you see their body language? | |
 | Q4 | Any scene you want to change from the first version, or keep the same story order? | |
@@ -37,17 +37,17 @@ Times were measured from your song clip. Lines are described by what they mean; 
 
 | Line | Time | What the line is about | 💡 Scene | ✍️ Your transition to the next line | Your answer (scene changes) |
 |---|---|---|---|---|---|
-| 1 | 0.3–3.8 s | asking if they'll ever change their mind | Golden-hour cherry grove built from cherry logs, pink petals and grass blocks; girl and boy walk a gravel path holding hands, seen from behind; petals fall; lanterns glow |   | |
-| 2 | 4.1–5.0 s | she's waiting for him in Hong Kong | Tsim Sha Tsui promenade at dusk: girl alone at the iron-bar railing, block skyline across the harbour |   | |
-| 3 | 5.0–7.6 s | this season's wind (1st half) | Close-up of her hair and hoodie moving in the wind, junk boat with red wool sails behind |   | |
+| 1 (English 1) | 0.3–3.8 s | asking if they'll ever change their mind | Golden-hour cherry grove built from cherry logs, pink petals and grass blocks; girl and boy walk a gravel path holding hands, seen from behind; petals fall; lanterns glow |   | |
+| 2 (English 2) | 4.1–5.0 s | she's waiting for him in Hong Kong | Tsim Sha Tsui promenade at dusk: girl alone at the iron-bar railing, block skyline across the harbour |   | |
+| 3 (Cantonese 1, first half) | 5.0–7.6 s | that monsoon wind (1st half) | Close-up of her hair and hoodie moving in the wind, junk boat with red wool sails behind |   | |
 | — | 7.6–10.9 s | instrumental gap | Mong Kok neon street, block buildings with glowstone/sea-lantern signs, crowd and taxis, rain starts |   | |
-| 4 | 10.9–13.1 s | the wind blows extra hard (2nd half) | Strongest gust at ~11 s: neon signs swing, papers fly, she shields her face, camera shake |   | |
-| 5 | 14.0–16.6 s | as if everything in the world… (1st half) | Harbour at night, full block skyline lit floor by floor, light-show beams |   | |
-| 6 | 16.6–20.1 s | …is about to disappear (2nd half) | Buildings switch off one by one until only her lamp is left; camera pulls back, she becomes tiny |   | |
-| 7 | 20.8–24.4 s | he's like the monsoon | Rainy street, she holds a red umbrella; the boy walks to a red taxi and gets in |   | |
-| 8 | 24.5–27.3 s | every plan is useless | Umbrella flies off; the taxi drives into the cross-harbour tunnel; camera chases it |   | |
-| 9 | 28.0–30.4 s | then it's all empty | The tunnel shatters into floating blocks drifting into white |   | |
-| 10 | 30.4–34.4 s | a heartache that won't die | White void: she sits alone on a cobblestone block next to an oak sign; slow push-in; fade to grey, then black |   | |
+| 4 (Cantonese 1, second half + ad-lib) | 10.9–13.1 s | the wind left everything feeling empty (2nd half) | Strongest gust at ~11 s: neon signs swing, papers fly, she shields her face, camera shake |   | |
+| 5 (Cantonese 2, first half) | 14.0–16.6 s | as if everything in the world… (1st half) | Harbour at night, full block skyline lit floor by floor, light-show beams |   | |
+| 6 (Cantonese 2, second half) | 16.6–20.1 s | …is going to disappear (2nd half) | Buildings switch off one by one until only her lamp is left; camera pulls back, she becomes tiny |   | |
+| 7 (Cantonese 3, first half) | 20.8–24.4 s | he's like the monsoon | Rainy street, she holds a red umbrella; the boy walks to a red taxi and gets in |   | |
+| 8 (Cantonese 3, second half + ad-lib) | 24.5–27.3 s | no plan can hold out against them | Umbrella flies off; the taxi drives into the cross-harbour tunnel; camera chases it |   | |
+| 9 (Cantonese 4, first half) | 28.0–30.4 s | then it's all empty | The tunnel shatters into floating blocks drifting into white |   | |
+| 10 (Cantonese 4, second half) | 30.4–34.4 s | a heartache that won't die | White void: she sits alone on a cobblestone block next to an oak sign; slow push-in; fade to grey, then black |   | |
 
 ---
 
