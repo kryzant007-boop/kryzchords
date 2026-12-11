@@ -72,3 +72,28 @@ Learn the techniques, never copy its characters, lyrics or shots.
   work → an office floor; a party → balloons, cake and fireworks; time running out → floating clocks.
 - Switch scene whenever the meaning changes (often every 1–3 s); the camera flies from one literal scene into the next.
 - In the planning template, ask the user for each line's key word(s) and the literal picture they want.
+
+## Deep study of the 3 reference edits (watched at 2.5 fps, every frame read)
+Numbers and patterns to copy (techniques only):
+- **No hard cuts.** Scene-change detection finds ~0 cuts in all three; every video is one continuous camera
+  journey. A new idea every 2–4 s, but the camera flies/pushes/rotates INTO it (window, screen, painting, chest,
+  top of a block, a character's head) instead of cutting.
+- **Characters always perform a verb.** Never idle or just spinning: walk out of a door, look around in rain,
+  carry a box, climb steps, run with a torch, get hit by arrows and stagger, fall backwards into a pool, lie
+  down, sit hugging knees, peek through a window, reach for a phone (first-person arm in frame), hold out a
+  heart, pull a heart from the chest, wave, carry the world. Every shot = one clear action with a beginning
+  and end, in sync with the line.
+- **Props in hands and everywhere.** Items held (torch, box, heart, phone, pan, globe); scenes packed with
+  small props (posters, stickers, keypads, monitors, lamps, cake, candles, presents, balloons, fireworks,
+  signs, chairs, flowers). Detail density is the "realism".
+- **Built as dioramas.** Behind-the-scenes shows each scene is a compact floating set piece (island, room,
+  dome), not an open world; the camera travels set to set. Small, dense, fully decorated sets.
+- **Scale tricks.** Tiny character under a giant skyscraper; giant clock floor; character as a giant holding a
+  block planet; a block that turns out to be a giant character's head; giant pixel heart filling the screen.
+- **Paintings / screens become worlds.** Camera enters a framed picture or a screen and the picture becomes the
+  next scene; text becomes architecture.
+- **Lighting = shader look.** Soft sun shadows, ambient occlusion in corners, warm lamps vs cool sky, lit
+  windows, reflections on water/floors, blocky clouds, volumetric glow. Bright and colourful, never washed out.
+- **Game-world logic as story:** HUD hearts, arrows, mobs, lava, bedrock, liminal rooms, inventory items.
+- **Me, not just the user:** before the template, pitch my own concept with surprises (a twist, a callback
+  ending, a scale trick, a pun made literal), then let the user edit.
