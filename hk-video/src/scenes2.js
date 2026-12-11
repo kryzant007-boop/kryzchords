@@ -334,7 +334,7 @@ export function sRunway(ctx) {
   for (let i = 0; i < 70; i++) { const x = -420 + i * 12 + r() * 6; const h = 15 + r() * 40 + Math.exp(-(((x + 40) / 150) ** 2)) * 50; const t = makeTower(i * 7 + 1, 8 + r() * 8, h, { litFrac: 0.6, mode: 'night' }); t.position.set(x, -0.6 + h / 2, -420 - r() * 60); S.add(t); }
   const sky = makeSky({ top: '#02030a', mid: '#0c1022', hor: '#3a2a3a', sunDir: [0, -1, 0], sunCol: '#000', sunSize: 0, stars: 0.6 }); S.add(sky);
   S.fog = new THREE.Fog('#0e0c16', 20, 600); S.userData.clear = '#0e0c16';
-  const L = sun(S, '#a0b0ff', 0.6, [0.3, 1, 0.6], 30); S.add(new THREE.HemisphereLight('#3a4a7a', '#0a0a10', 0.6));
+  const L = sun(S, '#a0b0ff', 0.6, [0.3, 1, 0.6], 30); const hemi = new THREE.HemisphereLight('#7a8ac0', '#2a2a3a', 0.6); S.add(hemi);
   const rain = makeRain(2200, 30, 20, 11); S.add(rain);
   const C = cam(62);
   return { scene: S, camera: C, update(lt) {
@@ -354,7 +354,8 @@ export function sRunway(ctx) {
     look(C, p, v3(0, 0.6 + Math.max(0, T - 28.2) * 1.4, camZ - 20), Math.sin(T * 0.9) * 0.05 + smooth(28.2, 29.5, T) * 0.25);
     rain.userData.update(T, v3(p.x, p.y, p.z - 8), [0, 6], 30, 1.2); rain.visible = white < 0.5;
     L.userData.follow(v3(0, 0, camZ - 10));
-    return { focus: 15, aperture: 0.006, maxBlur: 0.006, bloom: lerp(0.95, 0.45, white), bloomThreshold: 0.65, exposure: lerp(1.1, 1.0, white), gain: [1.0, 1.0, 1.04], lift: [-0.01, 0.01, 0.05], sat: lerp(1.1, 0.85, white), contrast: 1.08, vig: lerp(0.55, 0.25, white), zoomBlur: 0.12 + smooth(28.1, 28.5, T) * 0.15 * (1 - white) };
+    const flash = smooth(28.1, 28.3, T) * (1 - smooth(28.3, 29.4, T)); hemi.intensity = 0.6 + flash * 2.5 + smooth(28.3, 29.6, T) * 1.5;
+    return { focus: 15, aperture: 0.006, maxBlur: 0.006, bloom: lerp(0.95, 0.45, white), bloomThreshold: 0.65, exposure: lerp(1.1, 1.0, white) + flash * 0.6 + smooth(28.4, 29.4, T) * 0.4 * (1 - white), gain: [1.0, 1.0, 1.04], lift: [-0.01, 0.01, 0.05], sat: lerp(1.1, 0.85, white), contrast: 1.08, vig: lerp(0.55, 0.25, white), zoomBlur: 0.12 + smooth(28.1, 28.5, T) * 0.15 * (1 - white) };
   } };
 }
 
