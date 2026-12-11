@@ -46,6 +46,8 @@ Copy one block per lyric line. Describe what the line is **about**; you don't ne
 |---|---|
 | Time | *(I fill this from your clip)* |
 | What this line is about / the feeling | |
+| Key word(s) to show literally, and the picture for it (e.g. "time" → floating clocks) | |
+| Drone move (rise up a building, top-down dive, fly-through, orbit, crane down, fly alongside) | |
 | Place (where are we?) | |
 | Who is in the shot and what are they doing? | |
 | Camera: shot size (wide / medium / close-up) | |

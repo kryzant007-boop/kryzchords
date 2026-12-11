@@ -56,6 +56,19 @@ Learn the techniques, never copy its characters, lyrics or shots.
 - Characters keep exact Minecraft proportions (original skins, never Steve/Alex).
 
 ## Camera style: drone shots (user preference)
-- Default to drone-style camera work: smooth flying moves, high aerial reveals, orbits around landmarks,
-  fly-overs, dives and fly-throughs, steady (no handheld shake unless asked). Details to be refined from the
-  user's drone sample video.
+- Default to drone-style camera work, learned from the user's drone sample (64 s Minecraft edit):
+  - One continuous flight: the camera never stops, each shot flows into the next (no static frames).
+  - Vertical rises: start tiny on the ground, then fly straight up a skyscraper facade into the sky.
+  - Top-down (bird's-eye) shots looking straight down, then dive down onto an object or the character.
+  - Fly through gaps: into a tall atrium/tunnel looking up (kaleidoscope), through windows, between floating objects.
+  - Descending crane over a city at night toward a landmark; orbit around the landmark.
+  - Low fast tracking shots alongside a running character; fly-alongs past rows of objects.
+  - Steady and smooth (no handheld shake unless asked); speed ramps into each new idea.
+
+## Scenes match the words (user preference, learned from the drone sample)
+- Each lyric line gets a scene that shows its key word literally, built in Minecraft:
+  a countdown → a giant clock face; a number of days → an LED display; being alone → an empty street sign;
+  memories → floating framed pictures; reckless → sprinting through a painting; in love → a pink heart pool with cherry trees;
+  work → an office floor; a party → balloons, cake and fireworks; time running out → floating clocks.
+- Switch scene whenever the meaning changes (often every 1–3 s); the camera flies from one literal scene into the next.
+- In the planning template, ask the user for each line's key word(s) and the literal picture they want.
