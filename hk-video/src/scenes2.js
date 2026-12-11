@@ -16,6 +16,12 @@ function sun(S, color, intensity, dir, size = 30, res = 2048) {
   l.userData.follow = (p) => { l.position.copy(p).addScaledVector(l.userData.dir, 140); l.target.position.copy(p); };
   return l;
 }
+// walk cycle locked to distance travelled, so feet don't slide; small body bob
+function stride(ch, dist, amp, moving, extra = {}) {
+  const stepLen = 4 * 0.75 * Math.sin(Math.max(0.05, amp)); const phase = (dist / stepLen) * PI * 2;
+  pose(ch, { walk: amp * moving, phase, ...extra }); ch.position.y += Math.abs(Math.sin(phase)) * 0.045 * moving;
+  ch.userData.rig.body.rotation.x += 0.05 * moving;
+}
 const look = (c, p, t, roll = 0) => { c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(t); if (roll) c.rotateZ(roll); };
 const shake = (t, amt) => v3(Math.sin(t * 13.1) * amt + Math.sin(t * 29.7) * amt * 0.4, Math.cos(t * 11.3) * amt + Math.sin(t * 23.9) * amt * 0.4, 0);
 function hug(ch, side) { // side: +1 girl, -1 boy
@@ -129,7 +135,7 @@ export function sHelipad(ctx) {
     const ap = smooth(4.7, 7.2, T), turn = smooth(4.5, 5.0, T);
     G.position.set(lerp(0.2, 2.4, ap), 0, lerp(-6, -8.6, ap)); Bo.position.set(lerp(-0.2, -2.4, ap), 0, lerp(-6, -8.6, ap));
     G.rotation.y = lerp(-PI / 2, PI - 0.25, turn); Bo.rotation.y = lerp(PI / 2, PI + 0.25, turn);
-    if (T < 4.5) { hug(G, 1); hug(Bo, -1); } else { const wk = ap > 0.01 && ap < 0.99 ? 0.4 : 0; pose(G, { walk: wk, phase: T * 5, headDown: 0.5, slump: 0.4 }); pose(Bo, { walk: wk, phase: T * 5 + PI, headDown: 0.4, slump: 0.3 }); }
+    if (T < 4.5) { hug(G, 1); hug(Bo, -1); } else { const mv = clamp(Math.min(ap, 1 - ap) * 10); stride(G, ap * 3.4, 0.5, mv, { headDown: 0.5, slump: 0.4 }); stride(Bo, ap * 3.4 + 0.85, 0.5, mv, { headDown: 0.4, slump: 0.3 }); }
     const unroll = 1 - smooth(4.0, 4.7, T); const drop = smooth(6.75, 7.75, T);
     let p = v3(lerp(0.6, 0, ease(clamp((T - 4) / 2.6))), lerp(3.2, 3.8, clamp((T - 4) / 2.6)), lerp(0.5, 3.0, ease(clamp((T - 4) / 2.6))));
     p.z += drop * 14; p.y -= drop * drop * 38; // fall backward off the ledge
@@ -172,9 +178,9 @@ export function sEscalator(ctx) {
   const C = cam(58);
   return { scene: S, camera: C, update(lt) {
     const T = lt + 7.6; ctx.u.uTime.value = T; ctx.u.uWind.value = 0.3;
-    const off = (T * 0.55) % 0.42; for (let i = 0; i < N; i++) { const z = 10 - i * 0.42 - off; so.position.set(0, slope(z) + 0.95, z); so.rotation.set(Math.atan(1 / 3), 0, 0); so.updateMatrix(); steps.setMatrixAt(i, so.matrix); } steps.instanceMatrix.needsUpdate = true;
+    const off = (T * 1.3) % 0.42; for (let i = 0; i < N; i++) { const z = 10 - i * 0.42 - off; so.position.set(0, slope(z) + 0.95, z); so.rotation.set(Math.atan(1 / 3), 0, 0); so.updateMatrix(); steps.setMatrixAt(i, so.matrix); } steps.instanceMatrix.needsUpdate = true;
     sway.forEach((s) => (s.rotation.x = Math.sin(T * 1.6 + s.userData.ph) * 0.04));
-    const bz = -8 - (T - 7.6) * 2.2; Bo.position.set(-0.3, slope(bz) + 1.02, bz); pose(Bo, { headDown: 0.25, armsDown: true });
+    const bz = -8 - (T - 7.6) * 1.3; Bo.position.set(-0.3, slope(bz) + 1.02, bz); pose(Bo, { headDown: 0.25, armsDown: true });
     Bo.rotation.y = PI;
     // camera: drops through the glass roof, follows behind him, then rushes to the payphone screen
     const enter = clamp((T - 7.6) / 0.9), rush = smooth(12.0, 13.15, T);
@@ -293,8 +299,8 @@ export function sTemple(ctx) {
     shades.forEach((g) => { g.rotation.x = Math.sin(T * (2 + gust) + g.userData.ph) * 0.18 * gust + 0.25 * gust; g.rotation.z = Math.sin(T * 2.7 + g.userData.ph) * 0.08 * gust; });
     tarps.forEach((g) => { g.rotation.z = g.userData.side * (Math.sin(T * 5 + g.userData.ph) * 0.06 * gust + 0.08 * gust); });
     sway.forEach((s) => (s.rotation.x = Math.sin(T * (2 + gust) + s.userData.ph) * 0.05 * gust + 0.1 * gust));
-    crowd.forEach((p) => { const z = p.userData.z0 + p.userData.dir * (T - 20) * p.userData.sp; p.position.z = z; p.visible = Math.abs(z - (gz + 6)) > 3 && z < gz + 3; pose(p, { walk: 0.45, phase: T * 5 * p.userData.sp + p.userData.ph }); });
-    pose(G, { walk: lerp(0.45, 0.2, clamp(gust - 0.4)), phase: T * 4.6, windLean: clamp(gust - 0.3), headDown: 0.35 });
+    crowd.forEach((p) => { const z = p.userData.z0 + p.userData.dir * (T - 20) * p.userData.sp; p.position.z = z; p.visible = Math.abs(z - (gz + 6)) > 3 && z < gz + 3; stride(p, (T - 20) * p.userData.sp + p.userData.ph, 0.45, 1); });
+    stride(G, (T - 20.1) * 0.75, lerp(0.5, 0.32, clamp(gust - 0.4)), 1, { windLean: clamp(gust - 0.3), headDown: 0.35 });
     // camera: low dolly backwards in front of her, dolly-zoom on the big gust, then the tarp hits the lens
     const vz = smooth(24.0, 24.9, T); C.fov = lerp(56, 30, vz) + lerp(0, 18, smooth(24.9, 25.6, T)); C.updateProjectionMatrix();
     const back = lerp(5.2, 9.5, vz) - smooth(24.9, 25.6, T) * 4.0;
