@@ -1,6 +1,6 @@
 # Hong Kong lyric video v2 — planning template
 
-**How to fill it:** each row has my suggestion (💡). Write **OK** to keep it, or write your change in the
+**How to fill it:** you choose every transition (✍️ column; pick from the menu at the bottom or describe your own). For everything else each row has my suggestion (💡). Write **OK** to keep it, or write your change in the
 **Your answer** column. Empty = I use my suggestion.
 Times were measured from your song clip. Lines are described by what they mean; you add the lyric captions yourself.
 
@@ -15,7 +15,7 @@ Times were measured from your song clip. Lines are described by what they mean; 
 | A3 | Blocks | The whole world built from real Minecraft block types: oak/spruce/dark oak planks, stone bricks, cobblestone, smooth stone, deepslate tiles, polished andesite, quartz, all 16 concrete colours, terracotta, glass panes, iron bars, glowstone, sea lanterns, lanterns, redstone lamps, cherry logs/leaves/pink petals, moss, gravel, water. I draw every texture myself in the same 16×16 pixel style (I can't copy Mojang's actual texture files). | |
 | A4 | Buildings | Rebuild the Hong Kong landmarks fully out of blocks: IFC, Bank of China Tower, Central Plaza, Victoria Peak, the Ferris wheel, Star Ferry, junk boats, Mong Kok signs, red taxis, minibuses, double-decker bus | |
 | A5 | Characters | Same girl (coral hoodie, ash-brown hair) and boy (black hair, black tee) as before; faces never change | |
-| A6 | Beat sync | Cuts and transitions land on the drum hits; small camera punch on each lyric line start | |
+| A6 | Beat sync | Your transitions land on the nearest drum hit; small camera punch on each lyric line start | |
 | A7 | Captions | You add them; I keep the top ~220 px, bottom ~420 px and right edge clear of anything important (TikTok/Shorts buttons) and leave a calm space for each line | |
 | A8 | Look | Shader-style lighting, bloom, depth-of-field blur, film grain, warm/teal grade | |
 | A9 | Energy level 1–5 | 3 (calm sadness), rising to 4 at the wind gust and the umbrella | |
@@ -35,19 +35,19 @@ Times were measured from your song clip. Lines are described by what they mean; 
 
 ## Part B · Line by line
 
-| Line | Time | What the line is about | 💡 Scene | 💡 Transition to next line | Your answer (scene / transition) |
+| Line | Time | What the line is about | 💡 Scene | ✍️ Your transition to the next line | Your answer (scene changes) |
 |---|---|---|---|---|---|
-| 1 | 0.3–3.8 s | asking if they'll ever change their mind | Golden-hour cherry grove built from cherry logs, pink petals and grass blocks; girl and boy walk a gravel path holding hands, seen from behind; petals fall; lanterns glow | **Petal swirl**: petals rush past the camera and wipe to the next scene | |
-| 2 | 4.1–5.0 s | she's waiting for him in Hong Kong | Tsim Sha Tsui promenade at dusk: girl alone at the iron-bar railing, block skyline across the harbour | **Hard cut on the beat** | |
-| 3 | 5.0–7.6 s | this season's wind (1st half) | Close-up of her hair and hoodie moving in the wind, junk boat with red wool sails behind | **Whip pan** into the street | |
-| — | 7.6–10.9 s | instrumental gap | Mong Kok neon street, block buildings with glowstone/sea-lantern signs, crowd and taxis, rain starts | (continues) | |
-| 4 | 10.9–13.1 s | the wind blows extra hard (2nd half) | Strongest gust at ~11 s: neon signs swing, papers fly, she shields her face, camera shake | **Flash + zoom punch** at 13.0 s | |
-| 5 | 14.0–16.6 s | as if everything in the world… (1st half) | Harbour at night, full block skyline lit floor by floor, light-show beams | **Slow push** (no cut) | |
-| 6 | 16.6–20.1 s | …is about to disappear (2nd half) | Buildings switch off one by one until only her lamp is left; camera pulls back, she becomes tiny | **Glitch slices** at 20.0 s | |
-| 7 | 20.8–24.4 s | he's like the monsoon | Rainy street, she holds a red umbrella; the boy walks to a red taxi and gets in | **Gust**: umbrella rips away on the beat at 24.1 s | |
-| 8 | 24.5–27.3 s | every plan is useless | Umbrella flies off; the taxi drives into the cross-harbour tunnel; camera chases it | **Block wipe**: the screen breaks into squares | |
-| 9 | 28.0–30.4 s | then it's all empty | The tunnel shatters into floating blocks drifting into white | **Light leak / dip to white** at 30.5 s | |
-| 10 | 30.4–34.4 s | a heartache that won't die | White void: she sits alone on a cobblestone block next to an oak sign; slow push-in; fade to grey, then black | **Fade to black** (end) | |
+| 1 | 0.3–3.8 s | asking if they'll ever change their mind | Golden-hour cherry grove built from cherry logs, pink petals and grass blocks; girl and boy walk a gravel path holding hands, seen from behind; petals fall; lanterns glow |   | |
+| 2 | 4.1–5.0 s | she's waiting for him in Hong Kong | Tsim Sha Tsui promenade at dusk: girl alone at the iron-bar railing, block skyline across the harbour |   | |
+| 3 | 5.0–7.6 s | this season's wind (1st half) | Close-up of her hair and hoodie moving in the wind, junk boat with red wool sails behind |   | |
+| — | 7.6–10.9 s | instrumental gap | Mong Kok neon street, block buildings with glowstone/sea-lantern signs, crowd and taxis, rain starts |   | |
+| 4 | 10.9–13.1 s | the wind blows extra hard (2nd half) | Strongest gust at ~11 s: neon signs swing, papers fly, she shields her face, camera shake |   | |
+| 5 | 14.0–16.6 s | as if everything in the world… (1st half) | Harbour at night, full block skyline lit floor by floor, light-show beams |   | |
+| 6 | 16.6–20.1 s | …is about to disappear (2nd half) | Buildings switch off one by one until only her lamp is left; camera pulls back, she becomes tiny |   | |
+| 7 | 20.8–24.4 s | he's like the monsoon | Rainy street, she holds a red umbrella; the boy walks to a red taxi and gets in |   | |
+| 8 | 24.5–27.3 s | every plan is useless | Umbrella flies off; the taxi drives into the cross-harbour tunnel; camera chases it |   | |
+| 9 | 28.0–30.4 s | then it's all empty | The tunnel shatters into floating blocks drifting into white |   | |
+| 10 | 30.4–34.4 s | a heartache that won't die | White void: she sits alone on a cobblestone block next to an oak sign; slow push-in; fade to grey, then black |   | |
 
 ---
 
@@ -59,3 +59,24 @@ Times were measured from your song clip. Lines are described by what they mean; 
 | C2 | Should the ending call back to the first scene (e.g. one cherry petal falls in the white void)? | |
 | C3 | Any words on the oak sign at the end? (💡 香港) | |
 | C4 | Do you want the blocks to "build themselves" at the start of a scene (blocks dropping into place)? | |
+
+---
+
+## Transition menu (pick any, or describe your own)
+| Name | What it looks like |
+|---|---|
+| Hard cut on the beat | instant switch exactly on a drum hit |
+| Fly-through | camera flies through a window, glass, door or tunnel into the next scene |
+| Flash + zoom punch | quick zoom with a white flash |
+| Whip pan | fast sideways smear into the next shot |
+| Pixel mosaic | picture turns into big blocks, then resolves |
+| Block wipe | screen breaks into squares that shrink away |
+| Blocks build in | the next scene drops into place block by block |
+| Glitch slices | rows jump sideways with colour split |
+| Cube shatter | the world explodes into floating blocks |
+| Petal / rain swirl | petals or rain rush past the camera and wipe the scene |
+| Light leak | warm light washes over the cut |
+| Match cut | same shape or movement continues into the new scene |
+| Spin / roll | camera rolls into the next shot |
+| Mask reveal | something passes the camera and the scene is new behind it |
+| Dip to black / white | quick fade through black or white |
