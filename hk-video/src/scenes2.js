@@ -343,9 +343,11 @@ export function sRunway(ctx) {
     const white = smooth(28.9, 30.5, T); const col = new THREE.Color('#0e0c16').lerp(new THREE.Color('#f4f3f0'), white);
     S.fog.color.copy(col); S.userData.clear = col.getHex(); S.fog.near = lerp(20, 8, white); S.fog.far = lerp(600, 60, white);
     ['top', 'mid', 'hor'].forEach((k) => sky.material.uniforms[k].value.lerp(col, white * 0.2)); if (white > 0.6) ['top', 'mid', 'hor'].forEach((k) => sky.material.uniforms[k].value.copy(col));
+    const cp = v3(Math.sin(T * 1.3) * 0.3, 0.55 + Math.max(0, T - 28.2) * 0.9, camZ); const cf = new THREE.Vector3();
     meshes.forEach((im) => { im.userData.cells.forEach((c, i) => {
       const st = 28.15 + Math.max(0, -(c.z - camZ)) * 0.012 + c.j * 0.25 - Math.max(0, (c.z - camZ)) * 0.02; const a = Math.max(0, T - st);
-      o.position.set(c.x + c.vx * a, c.y + c.vy * a - 0.4 * a * a, c.z + c.vz * a); o.rotation.set(c.rx * a, c.ry * a, 0); o.scale.setScalar(Math.max(0.001, c.s * (1 - smooth(0.8, 2.4, a) * 0.8))); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      o.position.set(c.x + c.vx * a, c.y + c.vy * a - 0.4 * a * a, c.z + c.vz * a);
+      if (a > 0) { cf.subVectors(o.position, cp); const d = Math.hypot(cf.x, cf.y); if (Math.abs(cf.z) < 7 && d < 3.2) { const k = (3.2 - d) / Math.max(d, 0.05); o.position.x += cf.x * k + (cf.x === 0 ? 3 : 0); o.position.y += cf.y * k; } } o.rotation.set(c.rx * a, c.ry * a, 0); o.scale.setScalar(Math.max(0.001, c.s * (1 - smooth(0.8, 2.4, a) * 0.8))); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
     }); im.instanceMatrix.needsUpdate = true; });
     kt.visible = T < 28.3;
     const p = v3(Math.sin(T * 1.3) * 0.3, 0.55 + Math.max(0, T - 28.2) * 0.9, camZ).add(shake(T, 0.015 + 0.03 * smooth(28.1, 28.4, T) * (1 - white)));
