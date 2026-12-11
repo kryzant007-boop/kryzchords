@@ -13,8 +13,8 @@ Times were measured from your song clip. Lines are described by what they mean; 
 | A1 | Size / platforms | 1080×1920 portrait (9:16), 30 fps, works for TikTok, Reels and Shorts | |
 | A2 | Length | 35 s, your clip's audio from 0:00 to 0:35, fade out at the end | |
 | A3 | Blocks | The whole world built from real Minecraft block types: oak/spruce/dark oak planks, stone bricks, cobblestone, smooth stone, deepslate tiles, polished andesite, quartz, all 16 concrete colours, terracotta, glass panes, iron bars, glowstone, sea lanterns, lanterns, redstone lamps, cherry logs/leaves/pink petals, moss, gravel, water. I draw every texture myself in the same 16×16 pixel style (I can't copy Mojang's actual texture files). | |
-| A4 | Buildings | Rebuild the Hong Kong landmarks fully out of blocks: IFC, Bank of China Tower, Central Plaza, Victoria Peak, the Ferris wheel, Star Ferry, junk boats, Mong Kok signs, red taxis, minibuses, double-decker bus | |
-| A5 | Characters | Same girl (coral hoodie, ash-brown hair) and boy (black hair, black tee) as before; faces never change | |
+| A4 | Places | All built from blocks: skyscraper helipad + skyline, Mid-Levels Escalator, ding-ding tram in Central, Temple Street Night Market, Kai Tak runway, white void | |
+| A5 | Characters | Same girl (coral hoodie, ash-brown hair) and boy (black hair, black tee) as before; faces never change (see D2) | |
 | A6 | Beat sync | Your transitions land on the nearest drum hit; small camera punch on each lyric line start | |
 | A7 | Captions | You add them; I keep the top ~220 px, bottom ~420 px and right edge clear of anything important (TikTok/Shorts buttons) and leave a calm space for each line | |
 | A8 | Look | Shader-style lighting, bloom, depth-of-field blur, film grain, warm/teal grade | |
@@ -33,23 +33,33 @@ Times were measured from your song clip. Lines are described by what they mean; 
 
 ---
 
-## Part B · Line by line
+## Part B · Your shot list, fitted to the 35 s clip
 
-| Line | Time | What the line is about | 💡 Scene | ✍️ Your transition to the next line | Your answer (scene changes) |
+Your plan was written for 0:00–0:48, but your clip (with the lyrics you confirmed) is 35 s. Below, your 6 scenes and your
+transitions are fitted to the clip's measured line times. Two options, pick one in D1.
+
+**Option B (💡 recommended): scenes matched to what each line means** (tram and Temple Street swap places)
+
+| # | Time | Line (meaning) | Your scene | Your transition out | Your answer |
 |---|---|---|---|---|---|
-| 1 (English 1) | 0.3–3.8 s | asking if they'll ever change their mind | Golden-hour cherry grove built from cherry logs, pink petals and grass blocks; girl and boy walk a gravel path holding hands, seen from behind; petals fall; lanterns glow |   | |
-| 2 (English 2) | 4.1–5.0 s | she's waiting for him in Hong Kong | Tsim Sha Tsui promenade at dusk: girl alone at the iron-bar railing, block skyline across the harbour |   | |
-| 3 (Cantonese 1, first half) | 5.0–7.6 s | that monsoon wind (1st half) | Close-up of her hair and hoodie moving in the wind, junk boat with red wool sails behind |   | |
-| — | 7.6–10.9 s | instrumental gap | Mong Kok neon street, block buildings with glowstone/sea-lantern signs, crowd and taxis, rain starts |   | |
-| 4 (Cantonese 1, second half + ad-lib) | 10.9–13.1 s | the wind left everything feeling empty (2nd half) | Strongest gust at ~11 s: neon signs swing, papers fly, she shields her face, camera shake |   | |
-| 5 (Cantonese 2, first half) | 14.0–16.6 s | as if everything in the world… (1st half) | Harbour at night, full block skyline lit floor by floor, light-show beams |   | |
-| 6 (Cantonese 2, second half) | 16.6–20.1 s | …is going to disappear (2nd half) | Buildings switch off one by one until only her lamp is left; camera pulls back, she becomes tiny |   | |
-| 7 (Cantonese 3, first half) | 20.8–24.4 s | he's like the monsoon | Rainy street, she holds a red umbrella; the boy walks to a red taxi and gets in |   | |
-| 8 (Cantonese 3, second half + ad-lib) | 24.5–27.3 s | no plan can hold out against them | Umbrella flies off; the taxi drives into the cross-harbour tunnel; camera chases it |   | |
-| 9 (Cantonese 4, first half) | 28.0–30.4 s | then it's all empty | The tunnel shatters into floating blocks drifting into white |   | |
-| 10 (Cantonese 4, second half) | 30.4–34.4 s | a heartache that won't die | White void: she sits alone on a cobblestone block next to an oak sign; slow push-in; fade to grey, then black |   | |
+| 1 | 0.0–4.0 s | English 1 (asking if they'll change their mind) | Black void, reflective water floor, starry sky; the girl and boy embrace; ember sparks rise; a particle bird swoops; camera orbits | **Horizon-tilt match-cut**: the water horizon tilts and hardens into a helipad edge | |
+| 2 | 4.0–7.6 s | English 2 + Cantonese 1, first half (waiting in Hong Kong / the monsoon wind) | Skyscraper helipad at pale-blue dawn, block high-rises below; they step apart like strangers | **Fall through skylight**: camera drops backward off the ledge, through a glass roof | |
+| 3 | 7.6–13.1 s | instrumental + Cantonese 1, second half (the wind left everything empty) | Mid-Levels Escalator: she/he rides up alone under the covered walkway, cramped buildings, neon signs; camera rushes to a green payphone | **Payphone glow wipe**: the phone screen's green light fills the frame | |
+| 4 | 13.1–20.1 s | Cantonese 2 (everything in the world vanishing) | Upper deck of a ding-ding tram in rainy Central at night; neon streaks on the wet window; overhead sparks | **Window pull-out**: camera exits through the tram window; streets dissolve into dark water | |
+| 5 | 20.1–27.3 s | Cantonese 3 (love like a monsoon, no plan survives) | Temple Street Night Market in a storm: red lampshades, fortune-teller stalls, dai pai dong steam, gusts | **Tarp whip-pan**: a red market tarp blows across the lens | |
+| 6 | 27.3–35.0 s | Cantonese 4 (only emptiness and heartache left) | Kai Tak runway at night, low racing shot; the runway shatters into floating blocks → white void; she sits alone on the floor, head down; fade out | **Shatter → white**, then fade to grey/black | |
 
----
+**Option A: your original order** — 1 void (0–4) · 2 helipad (4–7.6) · 3 escalator (7.6–13.1) · 4 Temple Street (13.1–20.1) · 5 tram (20.1–27.3) · 6 runway + void (27.3–35). Same transitions.
+
+### Decisions I need
+| # | Question | 💡 My suggestion | Your answer |
+|---|---|---|---|
+| D1 | Option A or B? | B: Temple Street's wind lands on the "monsoon" line, the tram's quiet melancholy on the "everything vanishes" line | |
+| D2 | Characters | Steve and Alex belong to Mojang, so I won't use them. I'll use **our own girl and boy** from before, as you asked last time | |
+| D3 | Words in the world | I won't build the song lyrics into the scenes. 💡 Instead: real place-style signs (廟街 Temple Street, 半山扶手電梯 escalator, tram blinds like 堅尼地城, 啟德 on the runway, shop neon), plus a clear "caption spot" in each scene (escalator glass panel, tram window, market arch, runway tarmac) where you put your lyric captions in CapCut or the Caption video maker | |
+| D4 | Who rides the escalator and the tram alone? (your plan says the boy) | the boy on the escalator and tram, the girl alone at the end | |
+| D5 | Look | Wong Kar-wai mood: green/red neon, step-printed motion blur, 16mm grain, wet reflections, monsoon mist | |
+| D6 | Sound effects (clank, wind + wok sizzle, tram "ding-ding") | Separate SFX track so you can mix it in CapCut | |
 
 ## Part C · Extra questions
 
