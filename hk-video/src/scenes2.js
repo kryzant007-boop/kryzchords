@@ -91,7 +91,7 @@ export function sVoid(ctx) {
     floats.forEach((b) => { b.position.y += Math.sin(T * 0.8 + b.userData.ph) * 0.004; b.rotation.y = T * 0.3 + b.userData.ph; b.rotation.x = T * 0.2; });
     const bp = camPath([[-6, 3.2, 3], [-1.5, 2.3, 1.4], [2.5, 2.0, -0.5], [7, 3.5, -3]], clamp((T - 0.6) / 3.0)); bird.position.copy(bp); bird.lookAt(camPath([[-6, 3.2, 3], [-1.5, 2.3, 1.4], [2.5, 2.0, -0.5], [7, 3.5, -3]], clamp((T - 0.55) / 3.0) + 0.02)); bird.rotateY(PI);
     wings.forEach((wg, i) => (wg.rotation.z = (i ? -1 : 1) * Math.sin(T * 14) * 0.6));
-    const a = lerp(0.9, -0.85, ease(clamp(T / 4))); const rad = lerp(5.6, 4.4, ease(clamp(T / 4)));
+    const a = lerp(0.4, -0.5, ease(clamp(T / 4))); const rad = lerp(5.6, 4.4, ease(clamp(T / 4)));
     const tilt = smooth(3.45, 4.15, T); // horizon tilt for the match-cut
     const p = v3(Math.sin(a) * rad, lerp(1.0, 1.35, clamp(T / 4)) - tilt * 0.4, Math.cos(a) * rad).add(shake(T, 0.01));
     look(C, p, v3(0, 1.15 - tilt * 0.6, 0), tilt * PI / 2);
@@ -114,12 +114,12 @@ export function sHelipad(ctx) {
   const wet = makeWater(25, { color: '#585e6c', y: 0.005, tint: 0.82, strength: 0.004, res: 512 }); S.add(wet);
   const core = makeTower(7, 25, 220, { litFrac: 0.15, facade: '#9aa3b2', mode: 'dusk' }); core.position.set(0, -220 - 1, 0); core.position.y = -1 - 110; S.add(core);
   // sea of block towers below, tops below the roof
-  for (let i = 0; i < 150; i++) { const a = r() * PI * 2, d = 32 + r() * 260; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (z > 30 && Math.abs(x) < 40) continue;
+  for (let i = 0; i < 150; i++) { const a = r() * PI * 2, d = 70 + r() * 300; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (z > 30 && Math.abs(x) < 40) continue;
     const h = 120 + r() * 160; const top = -18 + r() * 70 - d * 0.04; const t = makeTower(i * 11 + 3, 10 + r() * 14, h, { litFrac: 0.18, facade: ['#8f97a3', '#a7a9a8', '#7b8694', '#b3aea4', '#c2b5a8'][(r() * 5) | 0], mode: 'dusk' }); t.position.set(x, top - h / 2, z); S.add(t); }
   for (let i = 0; i < 20; i++) { const hh = 80 + r() * 140; const m = cbox(90, hh, 50, '#8a7a90', { rough: 1 }); m.position.set(-700 + i * 75, -120 + hh / 2, -650 - r() * 80); S.add(m); }
   S.add(makeSky({ top: '#4f6fa6', mid: '#aebbdc', hor: '#f6b8a8', sunDir: [0.55, 0.05, -1], sunCol: '#ffd2a0', sunSize: 0.032, below: '#c9b8c8' }));
   S.add(makeClouds({ y: 70, cell: 14, color: '#f3c8c8', emissive: 0.55, seed: 9, thresh: 0.6 }));
-  S.fog = new THREE.Fog('#c3c6dc', 90, 620); S.userData.clear = '#c3c6dc';
+  S.fog = new THREE.Fog('#b9c3e0', 140, 950); S.userData.clear = '#b9c3e0';
   const L = sun(S, '#ffd2b4', 2.4, [0.55, 0.12, -1], 16); S.add(new THREE.HemisphereLight('#c8d8ff', '#6a5a5a', 0.95));
   const G = girl(), Bo = boy(); S.add(G, Bo);
   const C = cam(56);
@@ -152,17 +152,17 @@ export function sEscalator(ctx) {
   const signs = [];
   for (const side of [-1, 1]) signs.push([side, buildRow(w, r, { side, xf: side * 5, depth: 7, z0: 11, z1: -69, base: slope, hMin: 12, hMax: 30, mats: WALLS, signs: true, signChance: 1, shopLit: 0.8 })]);
   S.add(buildWorld(w, ctx.atlas, { uniforms: ctx.u, glowTint: [1, 0.95, 0.85] }));
-  const sway = []; signs.forEach(([side, list]) => hangSigns(S, list, side, side * 5, r, SHOP, NEON, sway, { extra: 0.6 }));
+  const sway = []; signs.forEach(([side, list]) => hangSigns(S, side > 0 ? list.filter((g) => g.z > -12 || g.z < -40) : list, side, side * 5, r, SHOP, NEON, sway, { extra: 0.6 }));
   // moving escalator steps
   const stepGeo = new THREE.BoxGeometry(2.6, 0.12, 0.42); const stepM = new THREE.MeshStandardMaterial({ map: tileTex('dark_metal'), metalness: 0.7, roughness: 0.35 });
   const N = 200; const steps = new THREE.InstancedMesh(stepGeo, stepM, N); steps.receiveShadow = true; S.add(steps); const so = new THREE.Object3D();
   // real-style direction sign (place name) + green payphone at the landing
   const sg = wallSign('半山扶手電梯', '#ffffff', { px: 16, scale: 0.075, bg: '#1d6b3a', glow: 1.4 }); sg.position.set(0, slope(2) + 4.4, 2.4); S.add(sg);
-  const PZ = -36, PY = slope(PZ) + 1; const phone = new THREE.Group(); phone.position.set(1.75, PY, PZ); S.add(phone);
+  const PZ = -36, PY = slope(PZ) + 1; const phone = new THREE.Group(); phone.position.set(1.6, PY, PZ); phone.scale.setScalar(1.6); S.add(phone);
   const ph = cbox(0.55, 0.9, 0.35, '#1f7a3a', { metal: 0.3, rough: 0.4 }); ph.position.y = 1.35; phone.add(ph);
-  const scr = wallSign('電話', '#d8ffe8', { px: 16, scale: 0.012, bg: '#0a2a14', glow: 2.2 }); scr.position.set(0, 1.55, 0.18); phone.add(scr);
+  const scr = wallSign('電話', '#c8ffd8', { px: 16, scale: 0.012, bg: '#0a3a18', glow: 2.2 }); scr.position.set(0, 1.55, 0.18); phone.add(scr);
   const keys = cbox(0.3, 0.25, 0.02, '#c8c8c8'); keys.position.set(0, 1.2, 0.18); phone.add(keys); const post = cbox(0.12, 0.9, 0.12, '#333'); post.position.y = 0.45; phone.add(post);
-  const pl = new THREE.PointLight('#6aff9a', 4, 4, 2); pl.position.set(1.5, PY + 1.6, PZ + 0.6); S.add(pl);
+  const pl = new THREE.PointLight('#6aff9a', 9, 6, 2); pl.position.set(1.5, PY + 1.6, PZ + 0.6); S.add(pl);
   const neonL = []; for (let i = 0; i < 4; i++) { const p = new THREE.PointLight(NEON[i], 10, 12, 2); p.position.set(i % 2 ? 3.5 : -3.5, slope(-6 - i * 9) + 5, -6 - i * 9); S.add(p); neonL.push(p); }
   const shards = makeBurst(140, { size: 0.16, seed: 4, speed: 3 }); S.add(shards);
   S.add(makeSky({ top: '#1c2c50', mid: '#3a5a8a', hor: '#8fa6cc', sunDir: [0, -1, 0], sunCol: '#000', sunSize: 0 }));
@@ -177,12 +177,12 @@ export function sEscalator(ctx) {
     const bz = -8 - (T - 7.6) * 2.2; Bo.position.set(-0.3, slope(bz) + 1.02, bz); pose(Bo, { headDown: 0.25, armsDown: true });
     Bo.rotation.y = PI;
     // camera: drops through the glass roof, follows behind him, then rushes to the payphone screen
-    const enter = clamp((T - 7.6) / 0.9), rush = smooth(12.25, 13.15, T);
+    const enter = clamp((T - 7.6) / 0.9), rush = smooth(12.0, 13.15, T);
     const follow = v3(0.7, slope(bz + 4.6) + 2.9, bz + 4.6);
     let p = v3(0.3, slope(bz + 2) + 9 - ease(enter) * 6.7, bz + 2).lerp(follow, ease(enter));
     const scrW = new THREE.Vector3(); scr.getWorldPosition(scrW);
     p.lerp(scrW.clone().add(v3(0, 0, 0.35)), ease(rush) * 0.985);
-    const tgt = v3(-0.2, slope(bz - 4) + 1.6, bz - 4).lerp(scrW, smooth(11.9, 12.6, T));
+    const tgt = v3(-0.2, slope(bz - 4) + 1.6, bz - 4).lerp(scrW, smooth(11.5, 12.3, T));
     look(C, p.add(shake(T, 0.008)), tgt);
     shards.userData.update(T > 8.15 ? T - 8.15 : 0, v3(0.3, slope(bz + 2) + 5, bz + 2));
     L.userData.follow(v3(0, slope(bz), bz));
