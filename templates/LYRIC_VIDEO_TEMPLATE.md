@@ -107,6 +107,8 @@ Copy one block per lyric line. Describe what the line is **about**; you don't ne
 | Ink / paper wipe | an ink splash or torn paper reveals the next scene | artsy |
 | Dip to black / white | quick fade through black or white | calm, time passing |
 | Mask reveal | a character or object passes the camera and the scene is new behind it | smooth, cinematic |
+| Datamosh | the old picture melts and smears into the new scene's motion (real codec glitch) | heartbreak, losing control, beat drops |
+| Datamosh + bloom | same, but the smear swells and swirls before the new scene appears | big emotional hit |
 
 **Camera moves**: still · slow push-in (feels important) · pull back (reveals loneliness / scale) · orbit · follow from behind · side tracking · bird's-eye · low angle · handheld shake · dolly-zoom (unease)
 

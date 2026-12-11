@@ -90,3 +90,5 @@ transitions are fitted to the clip's measured line times. Two options, pick one 
 | Spin / roll | camera rolls into the next shot |
 | Mask reveal | something passes the camera and the scene is new behind it |
 | Dip to black / white | quick fade through black or white |
+| Datamosh | old picture melts and smears into the new scene's motion |
+| Datamosh + bloom | the smear swells and swirls before the new scene appears |

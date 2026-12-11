@@ -35,3 +35,9 @@ Learn the techniques, never copy its characters, lyrics or shots.
   the user adds the words themselves.
 - Mix close-ups / over-the-shoulder shots with wide scenery; warm, soft, golden ending.
 - Opening title card in pixel font over scenery (song / animation credit), then straight into the hook.
+
+## Transitions knowledge
+- Full guide: `templates/TRANSITIONS_GUIDE.md` (how each transition works + which ones are built).
+- Datamosh = real codec effect: render a HARD cut at that moment, then run `hk-video/tools/datamosh.py`
+  on the clips either side (keyframe removed; `--bloom N` repeats a motion frame so the smear swells).
+  Best at cuts into strong motion; offer it in the transition menu as "Datamosh" and "Datamosh + bloom".
