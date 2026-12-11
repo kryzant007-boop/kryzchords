@@ -20,3 +20,18 @@
   anything a character stands on (escalator steps) moves with them.
 - Before sending, scan every frame for black/dark or broken frames (camera inside objects) and fix them.
 - Explain simply, keep replies short.
+
+## Style lessons from reference 2 (Mine-imator lyric edit, studied frame by frame)
+Learn the techniques, never copy its characters, lyrics or shots.
+- Tell the story through Minecraft game mechanics as metaphors: the heart health bar draining
+  (full → half a heart → empty) as heartbreak, arrows hitting, mobs crowding in, lava/nether for pain,
+  bedrock walls for "shutting people out", empty liminal rooms for loneliness, a flower meadow for love found.
+- Game HUD overlays (heart bar, hotbar) are part of the storytelling, not decoration.
+- Very fast rhythm: a new micro-shot or camera move on almost every word/beat (about 0.5–1 s each).
+- Object-fill transitions: push into an object until it fills the frame (a giant pixel heart → solid red → next scene).
+- Props carry emotion: a character holds or offers a pixel heart; it cracks or pops.
+- Shattering shards (triangles/glass) on a dark background for "breaking/giving up".
+- Every shot leaves a big clear area for kinetic captions, which pass in front of and behind characters (occlusion);
+  the user adds the words themselves.
+- Mix close-ups / over-the-shoulder shots with wide scenery; warm, soft, golden ending.
+- Opening title card in pixel font over scenery (song / animation credit), then straight into the hook.
