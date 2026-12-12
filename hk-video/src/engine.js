@@ -25,7 +25,7 @@ export class Engine {
     this.accum = new THREE.WebGLRenderTarget(W, H, hf);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.55, 0.82);
     this.dof = fsPass(`
-      uniform sampler2D tCol; uniform sampler2D tDepth; uniform float focus; uniform float aperture; uniform float maxBlur; uniform float near; uniform float far; varying vec2 vUv;
+      uniform sampler2D tCol; uniform sampler2D tDepth; uniform float focus; uniform float aperture; uniform float maxBlur; uniform float near; uniform float far; uniform float aoStr; uniform float aspect; varying vec2 vUv;
       float lin(float d){ float z=d*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
       float coc(float d){ float z=lin(d); return clamp(abs(z-focus)/z*aperture, 0., maxBlur); }
       void main(){
@@ -36,8 +36,15 @@ export class Engine {
             float cs=coc(texture2D(tDepth,uv).x); float w = smoothstep(0., 1., cs/max(r,1e-4)+0.35);
             acc+=texture2D(tCol,uv).rgb*w; wsum+=w; }
         }
-        gl_FragColor=vec4(acc/wsum,1.);
-      }`, { tCol: { value: null }, tDepth: { value: null }, focus: { value: 10 }, aperture: { value: 0.02 }, maxBlur: { value: 0.012 }, near: { value: 0.1 }, far: { value: 1000 } });
+        // screen-space ambient occlusion from depth: darken creases and corners
+        float zc=lin(texture2D(tDepth,vUv).x); float occ=0.;
+        if(aoStr>0.001 && zc<far*0.9){ float rad=clamp(0.9/zc,0.002,0.05);
+          for(int i=0;i<12;i++){ float a=float(i)*2.39996; float rr=rad*(0.35+0.65*fract(float(i)*0.618));
+            vec2 o=vec2(cos(a)/aspect,sin(a))*rr; float zs=lin(texture2D(tDepth,vUv+o).x); float df=zc-zs;
+            occ+=smoothstep(0.03,0.25,df)*(1.-smoothstep(0.8,2.5,df)); }
+          occ/=12.; }
+        gl_FragColor=vec4(acc/wsum*(1.-aoStr*occ),1.);
+      }`, { tCol: { value: null }, tDepth: { value: null }, focus: { value: 10 }, aperture: { value: 0.02 }, maxBlur: { value: 0.012 }, near: { value: 0.1 }, far: { value: 1000 }, aoStr: { value: 0 }, aspect: { value: 1 } });
     this.grade = fsPass(`
       uniform sampler2D tCol; uniform float exposure; uniform float time; uniform float grain; uniform float vig; uniform vec3 lift; uniform vec3 gain; uniform float sat; uniform float zoomBlur; uniform float ca;
       uniform vec3 fadeCol; uniform float fade; uniform float contrast; varying vec2 vUv;
@@ -104,7 +111,7 @@ export class Engine {
     r.setRenderTarget(this.sceneRT); r.setClearColor(scene.userData.clear || 0x000000, 1); r.clear(); r.render(scene, camera);
     // DOF
     const D = this.dof.u; D.tCol.value = this.sceneRT.texture; D.tDepth.value = this.sceneRT.depthTexture;
-    D.focus.value = post.focus ?? 10; D.aperture.value = post.aperture ?? 0.02; D.maxBlur.value = post.maxBlur ?? 0.012; D.near.value = camera.near; D.far.value = camera.far;
+    D.focus.value = post.focus ?? 10; D.aperture.value = post.aperture ?? 0.02; D.maxBlur.value = post.maxBlur ?? 0.012; D.near.value = camera.near; D.far.value = camera.far; D.aoStr.value = post.ao ?? 0.75; D.aspect.value = W / H;
     r.setRenderTarget(this.rtA); r.render(this.dof.s, qcam);
     // bloom (composites into rtA)
     this.bloom.strength = post.bloom ?? 0.6; this.bloom.radius = post.bloomRadius ?? 0.55; this.bloom.threshold = post.bloomThreshold ?? 0.82;

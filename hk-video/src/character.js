@@ -251,3 +251,47 @@ export function pose(ch, p = {}) {
   if (p.kiss) { R.head.rotation.x = -0.18 * p.kiss; R.head.rotation.z = 0.12 * p.kiss; R.body.rotation.x -= 0.03 * p.kiss; }
   if (p.sit) { R.armR.rotation.x = -0.55; R.armL.rotation.x = -0.55; R.armR.rotation.z = 0.1; R.armL.rotation.z = -0.1; }
 }
+
+// ---------- acting: clear, readable actions layered on top of pose() ----------
+// k = progress 0..1 of the action, ph = cycle phase for repeating actions
+export function act(ch, name, k = 1, o = {}) {
+  const R = ch.userData.rig, px = 1 / 16;
+  switch (name) {
+    case 'run': { const sw = Math.sin(o.ph || 0); R.legR.rotation.x = sw * 0.95; R.legL.rotation.x = -sw * 0.95; R.armR.rotation.x = -sw * 0.9 - 0.2; R.armL.rotation.x = sw * 0.9 - 0.2; R.body.rotation.x = 0.18; R.head.rotation.x = -0.12; ch.position.y += Math.abs(sw) * 0.07; break; }
+    case 'pullHand': R.armL.rotation.set(0.9 * k, 0, -0.35 * k); R.head.rotation.y = 0.6 * k; break;     // reaching back holding someone's hand
+    case 'beingPulled': R.armR.rotation.set(-1.2 * k, 0, -0.1); break;                              // arm stretched forward
+    case 'push': R.armR.rotation.set(-1.55 * k, 0, 0.15); R.armL.rotation.set(-1.55 * k, 0, -0.15); R.body.rotation.x = 0.2 * k; break;
+    case 'catch': R.armR.rotation.set(-1.25 * k, 0, 0.3 * k); R.armL.rotation.set(-1.25 * k, 0, -0.3 * k); R.head.rotation.x = -0.25 * k; break;
+    case 'carried': R.armR.rotation.set(-2.4, 0, 0.6); R.armL.rotation.set(-0.6, 0, -0.3); R.legR.rotation.x = -0.25; R.legL.rotation.x = -0.4; R.head.rotation.x = -0.3; break;
+    case 'jump': R.legR.rotation.x = 0.5 * k; R.legL.rotation.x = -0.3 * k; R.armR.rotation.set(-2.6 * k, 0, 0.3 * k); R.armL.rotation.set(-2.6 * k, 0, -0.3 * k); break;
+    case 'lie': R.armR.rotation.set(-2.9, 0, 0.2); R.armL.rotation.set(-0.2, 0, -0.35); R.head.rotation.y = (o.turn || 0); break; // arm behind the head
+    case 'kneel': ch.position.y -= 0.42; R.legL.rotation.x = 1.45; R.legR.rotation.x = -1.35; R.body.rotation.x = 0.45 * k; R.head.rotation.x = 0.5 * k;
+      R.armR.rotation.set(-0.9 - Math.sin(o.ph || 0) * 0.15, 0, 0.1); R.armL.rotation.set(-0.95 + Math.sin(o.ph || 0) * 0.15, 0, -0.1); break;
+    case 'reach': R.armR.rotation.set(-1.5 * k, 0.25 * k, 0); R.head.rotation.x = -0.1 * k; break;     // open hand toward someone
+    case 'take': R.armL.rotation.set(-1.35 * k, -0.25 * k, 0); break;
+    case 'throwUp': { const a = k < 0.5 ? k * 2 : 1; R.armR.rotation.set(lerpA(-0.3, -3.0, a), 0, 0.2); R.head.rotation.x = -0.5 * k; break; }
+    case 'tug': R.armL.rotation.set(-1.35 * k, 0, 0.45 * k); R.body.rotation.x = -0.08 * k; R.head.rotation.x = -0.2 * k; break; // pulls him in by the collar
+    case 'lookUp': R.head.rotation.x = -0.55 * k; break;
+    case 'wave': R.armR.rotation.set(-2.7, 0, 0.3 + Math.sin(o.ph || 0) * 0.4); break;
+    case 'twirl': R.armR.rotation.set(-2.9 * k, 0, 0.2); R.armL.rotation.set(0, 0, -0.9 * k); break;
+  }
+}
+const lerpA = (a, b, t) => a + (b - a) * t;
+
+// ---------- held items: extruded pixel sprites (like Minecraft held items) ----------
+export function makeItem(rows, pal, size = 0.6) {
+  const n = rows.length, s = size / n, g = new THREE.BoxGeometry(s, s, s * 1.4);
+  const pos = [], nor = [], col = []; const c = new THREE.Color();
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (!pal[ch]) return; c.set(pal[ch]); const gi = g.clone(); gi.translate((x - n / 2 + 0.5) * s, (n / 2 - y - 0.5) * s, 0);
+    const a = gi.toNonIndexed(); pos.push(...a.attributes.position.array); nor.push(...a.attributes.normal.array); for (let i = 0; i < a.attributes.position.count; i++) col.push(c.r, c.g, c.b); }));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })); m.castShadow = true; return m;
+}
+export function holdItem(ch, item, hand = 'armR') { const p = new THREE.Group(); p.position.set(0, -10 / 16, -0.12); p.rotation.set(-PI2, 0, 0); p.add(item); ch.userData.rig[hand].add(p); return p; }
+const PI2 = Math.PI / 2;
+export const ITEMS = {
+  bucket: [['....gggg....', '...g....g...', '..g......g..', '.gwwwwwwwwg.', '.gwwwwwwwwg.', '.gwwwwwwwwg.', '..gwwwwwwg..', '..gGGGGGGg..', '...gGGGGg...', '...gGGGGg...', '....gggg....', '............'], { g: '#5a5f68', G: '#9aa0a8', w: '#f8f8f4' }],
+  boots: [['............', '..bbb.......', '..bBb.......', '..bBb.......', '..bBb.......', '..bBb.......', '..bBbbbb....', '..bBBBBBb...', '..bBBBBBBb..', '..wwwwwwww..', '............', '............'], { b: '#3a2416', B: '#6a4428', w: '#e8e8e8' }],
+  dress: [['...pp..pp...', '...pPPPPp...', '....pPPp....', '...pPPPPp...', '...pPPPPp...', '..pPPPPPPp..', '..pPPWPPPp..', '.pPPPPPPPPp.', '.pPPPPPPPPp.', 'pPPPPPPPPPPp', 'pppppppppppp', '............'], { p: '#b48fca', P: '#e6cdf2', W: '#ffffff' }],
+  heart: [['............', '..rr...rr...', '.rRRr.rRRr..', '.rRRRrRRRr..', '.rRRRRRRRr..', '..rRRRRRr...', '...rRRRr....', '....rRr.....', '.....r......', '............', '............', '............'], { r: '#a01020', R: '#ff3048' }],
+};
