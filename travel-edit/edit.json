@@ -1,0 +1,35 @@
+{
+  "_help": "Edit this file, then run: python3 travel-edit/make_edit.py. Times are in seconds. See travel-edit/README.md.",
+
+  "output": "travel-edit/out/travel_edit.mp4",
+  "size": [1080, 1920],
+  "fps": 30,
+
+  "song": {
+    "file": "travel-edit/music/married_with_children.mp3",
+    "start_in_song": 0.0,
+    "bpm_if_no_song": 91,
+    "volume": 1.0
+  },
+
+  "intro": {
+    "file": "travel-edit/clips/00_intro.mov",
+    "trim_start": 0.0,
+    "song_comes_in_at": 3.9,
+    "muffled_car_radio": true,
+    "cut_at": 6.2,
+    "snap_cut_to_beat": true,
+    "own_sound_volume": 1.0
+  },
+
+  "default_beats_per_clip": [4, 2, 2, 4, 2, 2, 1, 1, 2, 4],
+  "default_transition": "auto",
+  "grade": "warm",
+  "end_fade": 1.0,
+  "max_length": 60,
+
+  "clips_folder": "travel-edit/clips",
+  "clips": [
+    {"file": "", "start": null, "beats": null, "transition": null, "speed": 1.0}
+  ]
+}

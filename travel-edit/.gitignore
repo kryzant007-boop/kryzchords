@@ -1,0 +1,5 @@
+clips/*
+!clips/.keep
+music/*
+!music/.keep
+out/
